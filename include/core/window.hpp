@@ -1,0 +1,50 @@
+#pragma once
+
+#include <iostream>
+
+#include <glad/gl.h>
+#include <GLFW/glfw3.h>
+
+#include <chrono>
+
+#include "core/screen.hpp"
+
+class Window {
+public:
+    ~Window();
+
+    static Window& getInstance() {
+        static Window instance(1600, 900, "PUI");
+        return instance;
+    }
+
+    void init();
+
+    void windowChanged(int width, int height);
+
+    bool shouldClose() {
+        return glfwWindowShouldClose(handle);
+    }
+
+    GLFWwindow* getHandle() const {
+        return handle;
+    }
+
+    Screen& getScreen() { return screen; }
+
+private:
+    Window(int width, int height, const char* title);
+
+    Window(const Window&) = delete;
+    Window& operator=(const Window&) = delete;
+
+    int width, height;
+
+    GLFWwindow* handle;
+
+    Screen screen;
+
+    std::chrono::_V2::system_clock::time_point lastFrame;
+
+    void update();
+};
