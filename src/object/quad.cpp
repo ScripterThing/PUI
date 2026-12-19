@@ -1,6 +1,15 @@
 #include "object/quad.hpp"
 
-Quad::Quad(const std::string& texturePath) : texture(texturePath) {
+Quad::Quad(const std::string& texturePath) {
+    atlasTexture = AtlasManager::getInstance().texture(texturePath);
+
+    float vertices[20] = {
+        0.0f, 0.0f, 0.0f,  atlasTexture.u0, atlasTexture.v0,
+        1.0f, 0.0f, 0.0f,   atlasTexture.u1, atlasTexture.v0,
+        1.0f, 1.0f, 0.0f,    atlasTexture.u1, atlasTexture.v1,
+        0.0f, 1.0f, 0.0f,   atlasTexture.u0, atlasTexture.v1
+    };
+
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 
@@ -33,8 +42,6 @@ Quad::Quad(const std::string& texturePath) : texture(texturePath) {
     );
 
     glEnableVertexAttribArray(1);
-
-    texture.init();
 }
 
 void Quad::render(Shader& shader) const {
@@ -64,7 +71,7 @@ Quad::~Quad() {
 }
 
 Quad::Quad(Quad&& other) noexcept
-    : VAO(other.VAO), VBO(other.VBO), texture(other.texture.getPath()) {
+    : VAO(other.VAO), VBO(other.VBO) {
 
     other.VAO = 0;
     other.VBO = 0;

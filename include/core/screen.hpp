@@ -1,5 +1,7 @@
 #pragma once
 
+#define GLM_ENABLE_EXPERIMENTAL
+
 #include <iostream>
 #include <vector>
 
@@ -8,10 +10,12 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/string_cast.hpp>
 
 #include "object/quad.hpp"
 #include "core/shader.hpp"
 #include "util/futils.hpp"
+#include "texture/atlas.hpp"
 
 class Screen {
 public:
@@ -27,6 +31,8 @@ public:
     void windowChanged(int width, int height);
 
 private:
+    int screenWidth, screenHeight;
+
     Shader shader;
 
     std::vector<Quad> quads;

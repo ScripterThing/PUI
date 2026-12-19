@@ -1,4 +1,4 @@
-#include "core/texture.hpp"
+#include "texture/texture.hpp"
 
 Texture::Texture(const std::string path) : path(path) {
 
@@ -32,10 +32,6 @@ void Texture::init() {
     }
 
     stbi_image_free(data);
-}
-
-void Texture::use() {
-    glBindTexture(GL_TEXTURE_2D, texture);
 }
 
 Texture::~Texture() {

@@ -11,8 +11,6 @@
 
 class Window {
 public:
-    ~Window();
-
     static Window& getInstance() {
         static Window instance(1600, 900, "PUI");
         return instance;
@@ -34,6 +32,7 @@ public:
 
 private:
     Window(int width, int height, const char* title);
+    ~Window();
 
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;

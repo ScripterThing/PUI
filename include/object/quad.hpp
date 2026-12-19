@@ -7,9 +7,10 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "core/texture.hpp"
 #include "core/shader.hpp"
 #include "object/transform.hpp"
+
+#include "texture/atlas.hpp"
 
 class Quad {
 public:
@@ -28,18 +29,11 @@ public:
 
     void render(Shader& shader) const;
 private:
-    Texture texture;
+    AtlasTexture atlasTexture;
 
     unsigned int VAO;
     unsigned int VBO;
     unsigned int EBO;
-
-    float vertices[20] = {
-        0.0f, 0.0f, 0.0f,  0.0f, 0.0f,
-        1.0f, 0.0f, 0.0f,   1.0f, 0.0f,
-        1.0f, 1.0f, 0.0f,    1.0f, 1.0f,
-        0.0f, 1.0f, 0.0f,   0.0f, 1.0f
-    };
 
     unsigned int indices[6] = {
         0, 1, 2,

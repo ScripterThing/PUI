@@ -1,11 +1,11 @@
 #version 460 core
 
-uniform sampler2D tex;
+uniform sampler2D atlasTex;
 
 in vec2 texCoord;
 
 out vec4 fragColor;
 
 void main() {
-    fragColor = texture(tex, texCoord);
+    fragColor = texture(atlasTex, texCoord);
 }
