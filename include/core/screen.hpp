@@ -16,6 +16,7 @@
 #include "core/shader.hpp"
 #include "util/futils.hpp"
 #include "texture/atlas.hpp"
+#include "gui/element.hpp"
 
 class Screen {
 public:
@@ -34,8 +35,8 @@ private:
     int screenWidth, screenHeight;
 
     Shader shader;
-
-    std::vector<Quad> quads;
+    
+    std::vector<GuiElement> elements;
 
     float runtime;
 

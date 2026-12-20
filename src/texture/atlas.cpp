@@ -29,6 +29,53 @@ void AtlasManager::init() {
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    //Missing texture
+
+    glGenTextures(1, &missingId);
+    glBindTexture(GL_TEXTURE_2D, missingId);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    int texWidth, texHeight, nrChannels;
+    unsigned char* data = stbi_load("resources/textures/missing.png", &texWidth, &texHeight, &nrChannels, STBI_rgb_alpha);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texWidth, texHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+
+    stbi_image_free(data);
+
+    //Blank texture
+    glGenTextures(1, &blankId);
+    glBindTexture(GL_TEXTURE_2D, blankId);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    int texWidth2, texHeight2, nrChannels2;
+    unsigned char* data2 = stbi_load("resources/textures/blank.png", &texWidth2, &texHeight2, &nrChannels2, STBI_rgb_alpha);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texWidth2, texHeight2, 0, GL_RGBA, GL_UNSIGNED_BYTE, data2);
+
+    stbi_image_free(data2);
+
+    std::vector<fs::path> images = GetFiles("resources/textures", { ".png", ".jpg", "jpeg" });
+
+    std::sort(images.begin(), images.end(), 
+            [](const fs::path& a, const fs::path& b) {
+                return fs::file_size(a) < fs::file_size(b);
+            }
+    );
+
+    for(fs::path path : images) {
+        texture(path.string());
+    }
 }
 
 void AtlasManager::uploadTexture(const AtlasTexture& region, const unsigned char* pixels, int texWidth, int texHeight) {
@@ -37,23 +84,40 @@ void AtlasManager::uploadTexture(const AtlasTexture& region, const unsigned char
 }
 
 AtlasTexture AtlasManager::texture(const std::string& path) {
+    std::string filePath = !path.starts_with("resources/textures/") ? "resources/textures/" + path : path;
+
     if(path == "//atlas_texture//") {
         return AtlasTexture{ 0.0f, 0.0f, 1.0f, 1.0f, Rectangle{ 0, 0, width, height } };
     }
+    else if(path == "MISSING" || path == "missing.png" || filePath == "resources/textures/missing.png") {
+        return AtlasTexture{ 0.0f, 0.0f, 1.0f, 1.0f, Rectangle{ 0, 0, 256, 256 } };
+    }
+    else if(path == "BLANK" || path == "blank.png" || filePath == "resources/textures/blank.png") {
+        return AtlasTexture{ 0.0f, 0.0f, 1.0f, 1.0f, Rectangle{ 0, 0, 256, 256 } };
+    }
 
-    std::string filePath = "resources/textures/" + path;
+    if(!fs::exists(filePath)) {
+        return textureTarget("MISSING");
+    }
 
-    if(textures.contains(filePath))
-        return textures.at(filePath);
+    return textureTarget(filePath);
+}
+
+AtlasTexture AtlasManager::textureTarget(const std::string& path, std::string targetName) {
+    if(textures.contains(path))
+        return textures.at(path);
 
     int texWidth, texHeight, nrChannels;
-    unsigned char* data = stbi_load(filePath.c_str(), &texWidth, &texHeight, &nrChannels, STBI_rgb_alpha);
+    unsigned char* data = stbi_load(path.c_str(), &texWidth, &texHeight, &nrChannels, STBI_rgb_alpha);
 
     AtlasTexture region = addRect(texWidth, texHeight);
 
     uploadTexture(region, data, texWidth, texHeight);
 
-    textures.insert({filePath, region});
+    if(targetName != "//COPY//")
+        textures.insert({path, region});
+    else
+        textures.insert({targetName, region});
 
     return region;
 }

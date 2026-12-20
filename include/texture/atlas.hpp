@@ -25,6 +25,8 @@
 #include <vector>
 #include <map>
 
+#include "util/futils.hpp"
+
 struct Rectangle {
     int x, y;
     int width, height;
@@ -100,6 +102,8 @@ public:
     AtlasTexture texture(const std::string& path);
 
     unsigned int getAtlasTexture() const { return textureId; }
+    unsigned int getMissingTexture() const { return missingId; }
+    unsigned int getBlankTexture() const { return blankId; }
 private:
     AtlasManager(int width, int height);
     ~AtlasManager();
@@ -110,12 +114,16 @@ private:
     int width, height;
 
     unsigned int textureId;
+    unsigned int missingId;
+    unsigned int blankId;
 
     int currentArea = 0;
 
     std::deque<Rectangle> maxRects;
 
     std::map<std::string, AtlasTexture> textures;
+
+    AtlasTexture textureTarget(const std::string& path, std::string targetName = "//COPY//");
 
     void uploadTexture(const AtlasTexture& region, const unsigned char* pixels, int texWidth, int texHeight);
 };

@@ -1,15 +1,43 @@
 #include "object/quad.hpp"
 
 Quad::Quad(const std::string& texturePath) {
-    atlasTexture = AtlasManager::getInstance().texture(texturePath);
+    this->texturePath = texturePath;
 
-    float vertices[20] = {
-        0.0f, 0.0f, 0.0f,  atlasTexture.u0, atlasTexture.v0,
-        1.0f, 0.0f, 0.0f,   atlasTexture.u1, atlasTexture.v0,
-        1.0f, 1.0f, 0.0f,    atlasTexture.u1, atlasTexture.v1,
-        0.0f, 1.0f, 0.0f,   atlasTexture.u0, atlasTexture.v1
+    uploadGeometry();
+    setTexture(texturePath);
+}
+
+void Quad::setTexture(const std::string& path) {
+    if(!path.compare(texturePath))
+        atlasTexture = AtlasManager::getInstance().texture(path);
+
+    float repeatX = transform.scale.x / 256.0f;
+    float repeatY = transform.scale.y / 256.0f;
+
+    float u0 = atlasTexture.u0;
+    float v0 = atlasTexture.v0;
+    float u1 = path == "MISSING" ? repeatX : atlasTexture.u1;
+    float v1 = path == "MISSING" ? repeatY : atlasTexture.v1;
+
+    float newVertices[20] = {
+        0.0f, 0.0f, 0.0f,   u0, v0,
+        1.0f, 0.0f, 0.0f,   u1, v0,
+        1.0f, 1.0f, 0.0f,   u1, v1,
+        0.0f, 1.0f, 0.0f,   u0, v1
     };
 
+    std::copy(newVertices, newVertices + 20, vertices);
+
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferSubData(
+        GL_ARRAY_BUFFER,
+        0,
+        sizeof(vertices),
+        vertices
+    );
+}
+
+void Quad::uploadGeometry() {
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 
@@ -44,9 +72,27 @@ Quad::Quad(const std::string& texturePath) {
     glEnableVertexAttribArray(1);
 }
 
-void Quad::render(Shader& shader) const {
+void Quad::render() {
+    if(prevTransform.position != transform.position || prevTransform.scale != transform.scale) {
+        setTexture(texturePath);
+    }
+    prevTransform.position.x = transform.position.x;
+    prevTransform.position.y = transform.position.y;
+    prevTransform.scale.x = transform.scale.x;
+    prevTransform.scale.y = transform.scale.y;
+
+    if(texturePath == "MISSING" || texturePath == "BLANK") {
+        glBindTexture(GL_TEXTURE_2D, texturePath == "MISSING" ? AtlasManager::getInstance().getMissingTexture() : AtlasManager::getInstance().getBlankTexture());
+        glBindVertexArray(VAO);
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+        glBindVertexArray(0);
+        glBindTexture(GL_TEXTURE_2D, AtlasManager::getInstance().getAtlasTexture());
+        return;
+    }
+
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+    glBindVertexArray(0);
 }
 
 glm::mat4 Quad::getModelMatrix() const {
@@ -68,25 +114,67 @@ glm::mat4 Quad::getModelMatrix() const {
 Quad::~Quad() {
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
+    glDeleteBuffers(1, &EBO);
 }
 
 Quad::Quad(Quad&& other) noexcept
-    : VAO(other.VAO), VBO(other.VBO) {
+    : atlasTexture(std::move(other.atlasTexture)),
+      texturePath(std::move(other.texturePath)),
+      texInit(other.texInit),
+      VAO(other.VAO),
+      VBO(other.VBO),
+      EBO(other.EBO)
+{
+    std::copy(
+        std::begin(other.vertices),
+        std::end(other.vertices),
+        std::begin(vertices)
+    );
+
+    std::copy(
+        std::begin(other.indices),
+        std::end(other.indices),
+        std::begin(indices)
+    );
+
+    transform = other.transform;
 
     other.VAO = 0;
     other.VBO = 0;
+    other.EBO = 0;
 }
 
 Quad& Quad::operator=(Quad&& other) noexcept {
     if (this != &other) {
         glDeleteVertexArrays(1, &VAO);
         glDeleteBuffers(1, &VBO);
+        glDeleteBuffers(1, &EBO);
+
+        transform = other.transform;
+
+        atlasTexture = std::move(other.atlasTexture);
+        texturePath = std::move(other.texturePath);
+        texInit = other.texInit;
 
         VAO = other.VAO;
         VBO = other.VBO;
+        EBO = other.EBO;
+
+        std::copy(
+            std::begin(other.vertices),
+            std::end(other.vertices),
+            std::begin(vertices)
+        );
+
+        std::copy(
+            std::begin(other.indices),
+            std::end(other.indices),
+            std::begin(indices)
+        );
 
         other.VAO = 0;
         other.VBO = 0;
+        other.EBO = 0;
     }
 
     return *this;

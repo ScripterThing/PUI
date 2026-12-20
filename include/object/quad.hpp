@@ -1,11 +1,14 @@
 #pragma once
 
+#define GLM_ENABLE_EXPERIMENTAL
+
 #include <stb_image.h>
 
 #include <glad/gl.h>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/string_cast.hpp>
 
 #include "core/shader.hpp"
 #include "object/transform.hpp"
@@ -17,7 +20,7 @@ public:
     Quad(const std::string& texturePath);
     ~Quad();
 
-    Transform transform{glm::vec3(100.0f, 100.0f, 0.0f), glm::vec3(150.0f, 150.0f, 0.0f)};
+    Transform transform;
 
     Quad(const Quad&) = delete;
     Quad& operator=(const Quad&) = delete;
@@ -25,18 +28,35 @@ public:
     Quad(Quad&& other) noexcept;
     Quad& operator=(Quad&& other) noexcept;
 
+    void setTexture(const std::string& path);
+
     glm::mat4 getModelMatrix() const;
 
-    void render(Shader& shader) const;
+    void render();
 private:
     AtlasTexture atlasTexture;
 
-    unsigned int VAO;
-    unsigned int VBO;
-    unsigned int EBO;
+    std::string texturePath;
+
+    Transform prevTransform;
+
+    bool texInit = false;
+
+    unsigned int VAO = 0;
+    unsigned int VBO = 0;
+    unsigned int EBO = 0;
+
+    float vertices[20] = {
+        0.0f, 0.0f, 0.0f,   0.0f, 0.0f,
+        1.0f, 0.0f, 0.0f,   1.0f, 0.0f,
+        1.0f, 1.0f, 0.0f,   1.0f, 1.0f,
+        0.0f, 1.0f, 0.0f,   0.0f, 1.0f
+    };
 
     unsigned int indices[6] = {
         0, 1, 2,
         2, 3, 0
     };
+
+    void uploadGeometry();
 };

@@ -15,37 +15,15 @@ void Screen::init() {
 
     shader.init();
 
-    quads.reserve(100);
+    elements.reserve(100);
 
-    Quad& q = quads.emplace_back("image.png");
-    q.transform.position.x = 0.0f;
-    q.transform.position.y = 0.0f;
-    q.transform.scale.x = 150.0f;
-    q.transform.scale.y = 150.0f;
+    GuiElement& el1 = elements.emplace_back(glm::vec3(1), "//atlas_texture//");
+    el1.transform.position = glm::ivec2(0.0f, 0.0f);
+    el1.transform.size = glm::ivec2(screenWidth, screenHeight);
 
-    Quad& q2 = quads.emplace_back("d.png");
-    q2.transform.position.x = 300.0f;
-    q2.transform.position.y = 512.0f;
-    q2.transform.scale.x = 300.0f;
-    q2.transform.scale.y = 300.0f;
-
-    Quad& q3 = quads.emplace_back("ins.png");
-    q3.transform.position.x = 900.0f;
-    q3.transform.position.y = 150.0f;
-    q3.transform.scale.x = 300.0f;
-    q3.transform.scale.y = 512.0f;
-
-    Quad& q4 = quads.emplace_back("hellotriangle.png");
-    q4.transform.position.x = 1250.0f;
-    q4.transform.position.y = 150.0f;
-    q4.transform.scale.x = 300.0f;
-    q4.transform.scale.y = 200.0f;
-
-    Quad& q5 = quads.emplace_back("//atlas_texture//");
-    q5.transform.position.x = 544.0f;
-    q5.transform.position.y = 194.0f;
-    q5.transform.scale.x = 512.0f;
-    q5.transform.scale.y = 512.0f;
+    GuiElement& el = elements.emplace_back(glm::vec3(0.0f, 0.169f, 0.212f));
+    el.transform.position = glm::ivec2(0.0f, 0.0f);
+    el.transform.size = glm::ivec2(screenWidth, 25);
 }
 
 void Screen::update(float deltatime) {
@@ -60,9 +38,10 @@ void Screen::render(float deltatime) {
     glBindTexture(GL_TEXTURE_2D, AtlasManager::getInstance().getAtlasTexture());
     shader.setMat4("u_projection", projection);
 
-    for(Quad& quad : quads) {
-        shader.setMat4("u_model", quad.getModelMatrix());
-        quad.render(shader);
+    for(GuiElement& element : elements) {
+        shader.setMat4("u_model", element.getModelMatrix());
+        shader.setVec3("color", element.color);
+        element.render();
     }
 }
 
