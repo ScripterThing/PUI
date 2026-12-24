@@ -73,7 +73,7 @@ void Quad::uploadGeometry() {
 }
 
 void Quad::render() {
-    if(prevTransform.position != transform.position || prevTransform.scale != transform.scale) {
+    if(glm::all(glm::equal(prevTransform.position, transform.position)) || glm::all(glm::equal(prevTransform.scale, transform.scale))) {
         setTexture(texturePath);
     }
     prevTransform.position.x = transform.position.x;

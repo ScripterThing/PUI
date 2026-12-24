@@ -1,6 +1,8 @@
 #include "gui/element.hpp"
 
-GuiElement::GuiElement(glm::vec3 color, const std::string& texture) : quad(texture) {
+#include <GLFW/glfw3.h>
+
+GuiElement::GuiElement(glm::ivec3 color, const std::string& texture) : quad(texture) {
     this->color = color;
 }
 
@@ -14,6 +16,23 @@ void GuiElement::render() {
     quad.transform.scale.y = transform.size.y;
 
     quad.render();
+}
+
+void GuiElement::update(int mX, int mY) {
+    if(mX <= transform.right() && mY <= transform.bottom() && mX >= transform.left() && mY >= transform.top()) {
+        if(!hovered)
+            hover(mX, mY);
+
+        hovered = true;
+    }
+    else {
+        hovered = false;
+    }
+}
+
+void GuiElement::processClick(int mX, int mY, int button) {
+    if(hovered && button == GLFW_MOUSE_BUTTON_LEFT)
+        click(mX, mY);
 }
 
 glm::mat4 GuiElement::getModelMatrix() const {

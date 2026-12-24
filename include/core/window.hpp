@@ -19,6 +19,7 @@ public:
     void init();
 
     void windowChanged(int width, int height);
+    void inputDetected(int key, int action);
 
     bool shouldClose() {
         return glfwWindowShouldClose(handle);

@@ -31,9 +31,11 @@ target_link_libraries(PUI PRIVATE
 )
 
 find_package(OpenGL REQUIRED)
+find_package(Freetype REQUIRED)
 
 target_link_libraries(PUI PRIVATE
     OpenGL::GL
+    Freetype::Freetype
 )
 
 add_custom_command(TARGET PUI POST_BUILD

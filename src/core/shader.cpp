@@ -20,6 +20,12 @@ void Shader::init() {
     glDeleteShader(fragmentShader);
 }
 
+void Shader::setInt(const std::string& name, const int val) {
+    int location = glGetUniformLocation(shaderProgram, name.c_str());
+
+    glUniform1i(location, val);
+}
+
 void Shader::setVec3(const std::string& name, const glm::vec3& vec) {
     int location = glGetUniformLocation(shaderProgram, name.c_str());
 

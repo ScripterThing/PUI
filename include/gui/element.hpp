@@ -7,15 +7,24 @@
 #include <string>
 
 #include "object/quad.hpp"
+#include "gui/font.hpp"
 
 struct UiTransform {
     glm::ivec2 position;
     glm::ivec2 size;
+
+    int top() { return position.y; }
+    int left() { return position.x; }
+    int right() { return position.x + size.x; }
+    int bottom() { return position.y + size.y; }
+
+    int centerX() { return position.x + (size.x / 2); }
+    int centerY() { return position.y + (size.y / 2); }
 };
 
 class GuiElement {
 public:
-    GuiElement(glm::vec3 color, const std::string& texture = "BLANK");
+    GuiElement(glm::ivec3 color, const std::string& texture = "BLANK");
     ~GuiElement();
 
     GuiElement(const GuiElement&) = delete;
@@ -25,14 +34,23 @@ public:
     GuiElement& operator=(GuiElement&& other) noexcept = default;
 
     UiTransform transform;
-    glm::vec3 color;
+    glm::ivec3 color;
 
-    void render();
+    virtual void update(int mX, int mY);
+
+    void processClick(int mX, int mY, int button);
+
+    virtual void render();
 
     void setTexture(const std::string& texture) { quad.setTexture(texture); }
 
     glm::mat4 getModelMatrix() const;
 
-private:
+protected:
     Quad quad;
+
+    bool hovered;
+
+    virtual void hover(int mX, int mY) {}
+    virtual void click(int mX, int mY) {}
 };

@@ -17,6 +17,8 @@
 #include "util/futils.hpp"
 #include "texture/atlas.hpp"
 #include "gui/element.hpp"
+#include "gui/widgets.hpp"
+#include "gui/font.hpp"
 
 class Screen {
 public:
@@ -30,15 +32,21 @@ public:
     glm::mat4 projection;
 
     void windowChanged(int width, int height);
+    void inputDetected(int key, int action);
 
+    void mousePos(int mX, int mY) { mouseX = mX; mouseY = mY; }
 private:
     int screenWidth, screenHeight;
 
+    Font font;
+
     Shader shader;
     
-    std::vector<GuiElement> elements;
+    std::vector<std::unique_ptr<GuiElement>> elements;
 
     float runtime;
+
+    int mouseX, mouseY;
 
     void render(float deltatime);
 };

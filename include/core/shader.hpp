@@ -17,6 +17,7 @@ public:
 
     void init();
 
+    void setInt(const std::string& name, const int val);
     void setVec3(const std::string& name, const glm::vec3& vec);
     void setMat4(const std::string& name, const glm::mat4& matrix);
 
