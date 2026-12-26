@@ -4,6 +4,7 @@
 
 #include <iostream>
 #include <vector>
+#include <utility>
 
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -22,12 +23,24 @@
 
 class Screen {
 public:
-    Screen(int width, int height);
-    ~Screen();
+    static Screen& getInstance(int width = 1600, int height = 900) {
+        static Screen instance(width, height);
+        return instance;
+    }
 
     void init();
 
     void update(float deltatime);
+
+    template<typename T, typename... Args>
+    T& addElement(Args&&... args) {
+        auto element = std::make_unique<T>(std::forward<Args>(args)...);
+
+        T& reference = *element;
+        elements.push_back(std::move(element));
+
+        return reference;
+    }
 
     glm::mat4 projection;
 
@@ -35,7 +48,13 @@ public:
     void inputDetected(int key, int action);
 
     void mousePos(int mX, int mY) { mouseX = mX; mouseY = mY; }
+
+    int width() const { return screenWidth; }
+    int height() const { return screenHeight; }
 private:
+    Screen(int width, int height);
+    ~Screen();
+
     int screenWidth, screenHeight;
 
     Font font;

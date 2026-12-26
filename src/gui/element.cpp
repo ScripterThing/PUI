@@ -26,6 +26,9 @@ void GuiElement::render(Shader& shader) {
 }
 
 void GuiElement::update(int mX, int mY) {
+    if(!active)
+        return;
+
     if(mX <= transform.right() && mY <= transform.bottom() && mX >= transform.left() && mY >= transform.top()) {
         if(!hovered)
             hover(mX, mY);
@@ -41,6 +44,9 @@ void GuiElement::update(int mX, int mY) {
 }
 
 void GuiElement::processClick(int mX, int mY, int button) {
+    if(!active)
+        return;
+
     if(hovered && button == GLFW_MOUSE_BUTTON_LEFT)
         click(mX, mY);
 }

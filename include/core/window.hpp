@@ -8,6 +8,7 @@
 #include <chrono>
 
 #include "core/screen.hpp"
+#include "core/face.hpp"
 
 class Window {
 public:
@@ -42,7 +43,8 @@ private:
 
     GLFWwindow* handle;
 
-    Screen screen;
+    Screen& screen;
+    Face face;
 
     std::chrono::_V2::system_clock::time_point lastFrame;
 

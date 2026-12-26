@@ -14,7 +14,7 @@ void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
     Window::getInstance().inputDetected(button, action);
 }
 
-Window::Window(int width, int height, const char* title): screen(width, height) {
+Window::Window(int width, int height, const char* title): screen(Screen::getInstance()), face() {
     if(!glfwInit()) {
         std::cerr << "Failed to initialize GLFW" << std::endl;
         return;
@@ -50,6 +50,7 @@ Window::Window(int width, int height, const char* title): screen(width, height) 
 
 void Window::init() {
     screen.init();
+    face.init();
 
     lastFrame = high_resolution_clock::now();
 
@@ -72,6 +73,7 @@ void Window::update() {
     glClear(GL_COLOR_BUFFER_BIT);
 
     screen.update(deltatime);
+    face.update(deltatime);
 
     glfwSwapBuffers(handle);
     glfwPollEvents();
