@@ -1,15 +1,33 @@
 #pragma once
 
 #include "gui/element.hpp"
+#include <functional>
+#include <utility>
 
 class Panel : public GuiElement {
 public:
     Panel(glm::ivec3 color, const std::string& texture = "BLANK") : GuiElement(color, texture) {
-        
+                
     }
 
+    template<typename T, typename... Args>
+    T& addElement(Args&&... args) {
+        auto element = std::make_unique<T>(std::forward<Args>(args)...);
+
+        T& reference = *element;
+        elements.push_back(std::move(element));
+
+        return reference;
+    }
+
+    void update(int mX, int mY) override;
+    void render(Shader& shader) override;
+
 private:
-    
+    std::vector<std::unique_ptr<GuiElement>> elements;
+
+protected:
+    void click(int mX, int mY) override;
 };
 
 class Button : public GuiElement {
@@ -21,13 +39,11 @@ public:
 
     void update(int mX, int mY) override;
 
-    void render() override;
+    void render(Shader& shader) override;
 protected:
     glm::ivec3 bgColor;
 
     std::string text;
 
     int margin = 2;
-
-    void click(int mX, int mY) override;
 };

@@ -1,4 +1,5 @@
 #include "core/screen.hpp"
+#include <memory>
 
 Screen::Screen(int width, int height) : projection(), shader("blit"), font("resources/fonts/arial.ttf") {
     screenWidth = width;
@@ -12,6 +13,7 @@ Screen::~Screen() {
 
 void Screen::init() {
     TextManager::getInstance().init();
+    TextManager::getInstance().setActiveFont("jetbrains_mono");
     TextManager::getInstance().setProjection(projection);
 
     AtlasManager::getInstance().init();
@@ -20,25 +22,29 @@ void Screen::init() {
 
     elements.reserve(100);
 
-    std::unique_ptr<GuiElement> el1 = std::make_unique<GuiElement>(glm::ivec3(255), "//atlas_texture//");
-    el1->transform.position = glm::ivec2(0, 0);
-    el1->transform.size = glm::ivec2(screenWidth, screenHeight);
-
-    std::unique_ptr<GuiElement> el = std::make_unique<GuiElement>(glm::ivec3(0, 43, 54));
-    el->transform.position = glm::ivec2(0, 0);
-    el->transform.size = glm::ivec2(screenWidth, 25);
-
-    std::unique_ptr<Button> b = std::make_unique<Button>(glm::ivec3(0, 43, 54), "Press");
-    b->transform.position = glm::ivec2(150, 150);
-    b->transform.size = glm::ivec2(50, 20);
+    std::unique_ptr<Panel> contentPanel = std::make_unique<Panel>(glm::ivec3(0, 33, 44));
+    contentPanel->transform.position = glm::ivec2(0, 23);
+    contentPanel->transform.size = glm::ivec2(300, 500);
+    contentPanel->setActive(false);
 
     std::unique_ptr<Panel> p = std::make_unique<Panel>(glm::ivec3(0, 43, 54));
-    p->transform.position = glm::ivec2(600, 150);
-    p->transform.size = glm::ivec2(300, 500);
+    p->transform.position = glm::ivec2(0, 0);
+    p->transform.size = glm::ivec2(screenWidth, 25);
+    
+    Panel* contentPanelPtr = contentPanel.get();
 
-    elements.push_back(std::move(el1));
-    elements.push_back(std::move(el));
-    elements.push_back(std::move(b));
+    Button& b = p->addElement<Button>(glm::ivec3(20, 63, 74), "File");
+    b.transform.position = glm::ivec2(2, 2);
+    b.transform.size = glm::ivec2(50, 20);
+    b.setOnClick([contentPanelPtr](){
+        contentPanelPtr->setActive(true);
+    });
+    b.setOnHoverLeft([contentPanelPtr](){
+        if(!contentPanelPtr->isHovered())
+         contentPanelPtr->setActive(false);
+    });
+
+    elements.push_back(std::move(contentPanel));
     elements.push_back(std::move(p));
 }
 
@@ -61,9 +67,7 @@ void Screen::render(float deltatime) {
     shader.setMat4("u_projection", projection);
 
     for(std::unique_ptr<GuiElement>& element : elements) {
-        shader.setMat4("u_model", element->getModelMatrix());
-        shader.setVec3("color", glm::vec3((float)element->color.r / 255.0f, (float)element->color.g / 255.0f, (float)element->color.b / 255.0f));
-        element->render();
+        element->render(shader);
     }
 }
 

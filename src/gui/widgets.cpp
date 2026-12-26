@@ -1,7 +1,31 @@
 #include "gui/widgets.hpp"
+#include "GLFW/glfw3.h"
 
-void Button::render() {
-    GuiElement::render();
+void Panel::update(int mX, int mY) {
+    GuiElement::update(mX, mY);
+
+    for(auto& element : elements) {
+        element->transform.offset = transform.screenPos();
+        element->update(mX, mY);
+    }
+}
+
+void Panel::click(int mX, int mY) {
+    for(auto& element : elements) {
+        element->processClick(mX, mY, GLFW_MOUSE_BUTTON_LEFT);
+    }
+}
+
+void Panel::render(Shader& shader) {
+    GuiElement::render(shader);
+    
+    for(auto& element : elements) {
+        element->render(shader);
+    }
+}
+
+void Button::render(Shader& shader) {
+    GuiElement::render(shader);
 
     TextManager::getInstance().renderCenteredText(
         transform.left() + margin, 
@@ -25,8 +49,4 @@ void Button::update(int mX, int mY) {
         color.g = bgColor.g;
         color.b = bgColor.b;
     }
-}
-
-void Button::click(int mX, int mY) {
-    std::cout << "Pressed" << std::endl;
 }

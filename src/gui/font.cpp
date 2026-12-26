@@ -98,10 +98,6 @@ TextManager::TextManager() : fontShader("font") {
 
         fonts.insert({name, Font(path.string())});
     }
-
-    std::string a = "arial";
-
-    setActiveFont(a);
 }
 
 void TextManager::init() {

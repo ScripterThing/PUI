@@ -4,16 +4,23 @@
 
 GuiElement::GuiElement(glm::ivec3 color, const std::string& texture) : quad(texture) {
     this->color = color;
+    this->transform.offset = glm::ivec2(0);
 }
 
 GuiElement::~GuiElement() = default;
 
-void GuiElement::render() {
-    quad.transform.position.x = transform.position.x;
-    quad.transform.position.y = transform.position.y;
+void GuiElement::render(Shader& shader) {
+    if(!active)
+        return;
+
+    quad.transform.position.x = transform.screenPos().x;
+    quad.transform.position.y = transform.screenPos().y;
 
     quad.transform.scale.x = transform.size.x;
     quad.transform.scale.y = transform.size.y;
+
+    shader.setMat4("u_model", getModelMatrix());
+    shader.setVec3("color", glm::vec3((float)color.r / 255.0f, (float)color.g / 255.0f, (float)color.b / 255.0f));
 
     quad.render();
 }
@@ -26,6 +33,9 @@ void GuiElement::update(int mX, int mY) {
         hovered = true;
     }
     else {
+        if(hovered)
+           hoverLeft(mX, mY); 
+
         hovered = false;
     }
 }
@@ -36,17 +46,5 @@ void GuiElement::processClick(int mX, int mY, int button) {
 }
 
 glm::mat4 GuiElement::getModelMatrix() const {
-    glm::mat4 model = glm::mat4(1.0f);
-
-    model = glm::translate(
-        model,
-        glm::vec3(transform.position.x, transform.position.y, 0)
-    );
-
-    model = glm::scale(
-        model,
-        glm::vec3(transform.size.x, transform.size.y, 0)
-    );
-
-    return model;
+   return quad.getModelMatrix(); 
 }

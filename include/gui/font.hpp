@@ -58,7 +58,7 @@ public:
     void renderCenteredText(int x, int y, int centerX, float scale, const std::string& text);
     void renderText(int x, int y, float scale, const std::string& text);
 
-    void setActiveFont(std::string& name) { activeFont = &fonts.at(name); }
+    void setActiveFont(const std::string& name) { activeFont = &fonts.at(name); }
 
     Font& getFont(std::string& name) { return fonts.at(name); }
 

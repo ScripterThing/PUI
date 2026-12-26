@@ -5,6 +5,7 @@
 
 #include <iostream>
 #include <string>
+#include <functional>
 
 #include "object/quad.hpp"
 #include "gui/font.hpp"
@@ -13,13 +14,17 @@ struct UiTransform {
     glm::ivec2 position;
     glm::ivec2 size;
 
-    int top() { return position.y; }
-    int left() { return position.x; }
-    int right() { return position.x + size.x; }
-    int bottom() { return position.y + size.y; }
+    glm::ivec2 offset;
 
-    int centerX() { return position.x + (size.x / 2); }
-    int centerY() { return position.y + (size.y / 2); }
+    glm::ivec2 screenPos() const { return position + offset; }
+
+    int top() const { return screenPos().y; }
+    int left() const { return screenPos().x; }
+    int right() const { return screenPos().x + size.x; }
+    int bottom() const { return screenPos().y + size.y; }
+
+    int centerX() const { return screenPos().x + (size.x / 2); }
+    int centerY() const { return screenPos().y + (size.y / 2); }
 };
 
 class GuiElement {
@@ -40,17 +45,31 @@ public:
 
     void processClick(int mX, int mY, int button);
 
-    virtual void render();
+    virtual void render(Shader& shader);
+
+    void setOnClick(std::function<void()> callback) { m_OnClick = callback; }
+    void setOnHover(std::function<void()> callback) { m_OnHover = callback; }
+    void setOnHoverLeft(std::function<void()> callback) { m_OnHoverLeft = callback; }
 
     void setTexture(const std::string& texture) { quad.setTexture(texture); }
 
+    void setActive(bool bl) { active = bl; }
+
     glm::mat4 getModelMatrix() const;
 
+    bool isHovered() { return hovered; }
+
 protected:
+    std::function<void()> m_OnClick;
+    std::function<void()> m_OnHover;
+    std::function<void()> m_OnHoverLeft;
+
     Quad quad;
 
+    bool active = true;
     bool hovered;
 
-    virtual void hover(int mX, int mY) {}
-    virtual void click(int mX, int mY) {}
+    virtual void hoverLeft(int mX, int mY) { if(m_OnHoverLeft) m_OnHoverLeft(); }
+    virtual void hover(int mX, int mY) { if(m_OnHover) m_OnHover(); }
+    virtual void click(int mX, int mY) { if(m_OnClick) m_OnClick(); }
 };
