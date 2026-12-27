@@ -7,8 +7,15 @@ Face::Face() {
 void Face::init() {
     Panel& contentPanel = screen->addElement<Panel>(glm::ivec3(0, 33, 44));
     contentPanel.transform.position = glm::ivec2(0, 23);
-    contentPanel.transform.size = glm::ivec2(300, 500);
+    contentPanel.transform.size = glm::ivec2(100, 300);
     contentPanel.setActive(false);
+
+    Button& openB = contentPanel.addElement<Button>(glm::ivec3(20, 63, 74), "Open");
+    openB.transform.position = glm::ivec2(2, 2);
+    openB.transform.size = glm::ivec2(96, 20);
+    openB.setOnClick([](){
+        std::cout << "File Opened" << std::endl;
+    });
 
     Panel& p = screen->addElement<Panel>(glm::ivec3(0, 43, 54));
     p.transform.position = glm::ivec2(0);

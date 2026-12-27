@@ -51,12 +51,13 @@ public:
     void setOnHover(std::function<void()> callback) { m_OnHover = callback; }
     void setOnHoverLeft(std::function<void()> callback) { m_OnHoverLeft = callback; }
 
-    void setTexture(const std::string& texture) { quad.setTexture(texture); }
+    void setTexture(const std::string& texture) { quad->setTexture(texture); }
 
     void setActive(bool bl) { active = bl; }
 
     glm::mat4 getModelMatrix() const;
-
+    
+    bool isActive() { return active; } 
     bool isHovered() { return hovered; }
 
 protected:
@@ -64,7 +65,7 @@ protected:
     std::function<void()> m_OnHover;
     std::function<void()> m_OnHoverLeft;
 
-    Quad quad;
+    Quad* quad;
 
     bool active = true;
     bool hovered;

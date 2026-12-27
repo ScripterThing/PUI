@@ -1,16 +1,18 @@
 #include "object/quad.hpp"
 
 Quad::Quad(const std::string& texturePath) {
-    this->texturePath = texturePath;
+    this->texturePath = "";
 
     uploadGeometry();
     setTexture(texturePath);
 }
 
 void Quad::setTexture(const std::string& path) {
-    if(!path.compare(texturePath))
+    if(path != texturePath) {
         atlasTexture = AtlasManager::getInstance().texture(path);
-
+        texturePath = path;
+    }
+        
     float repeatX = transform.scale.x / 256.0f;
     float repeatY = transform.scale.y / 256.0f;
 
@@ -35,6 +37,8 @@ void Quad::setTexture(const std::string& path) {
         sizeof(vertices),
         vertices
     );
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
 void Quad::uploadGeometry() {
@@ -43,12 +47,13 @@ void Quad::uploadGeometry() {
 
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW);
 
     glGenBuffers(1, &EBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
+    
+    glEnableVertexAttribArray(0);
     glVertexAttribPointer(
         0,
         3,
@@ -57,9 +62,8 @@ void Quad::uploadGeometry() {
         5 * sizeof(float),
         (void*) 0
     );
-
-    glEnableVertexAttribArray(0);
-
+    
+    glEnableVertexAttribArray(1);
     glVertexAttribPointer(
         1,
         2,
@@ -69,30 +73,29 @@ void Quad::uploadGeometry() {
         (void*)(3 * sizeof(float))
     );
 
-    glEnableVertexAttribArray(1);
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
 void Quad::render() {
-    if(glm::all(glm::equal(prevTransform.position, transform.position)) || glm::all(glm::equal(prevTransform.scale, transform.scale))) {
-        setTexture(texturePath);
+    if(texturePath == "MISSING" || texturePath == "BLANK")
+        glBindTexture(GL_TEXTURE_2D, texturePath == "MISSING" ? AtlasManager::getInstance().getMissingTexture() : AtlasManager::getInstance().getBlankTexture());
+
+    if(!glm::all(glm::equal(prevTransform.scale, transform.scale))) {
+        //setTexture(texturePath);
     }
+
     prevTransform.position.x = transform.position.x;
     prevTransform.position.y = transform.position.y;
     prevTransform.scale.x = transform.scale.x;
     prevTransform.scale.y = transform.scale.y;
 
-    if(texturePath == "MISSING" || texturePath == "BLANK") {
-        glBindTexture(GL_TEXTURE_2D, texturePath == "MISSING" ? AtlasManager::getInstance().getMissingTexture() : AtlasManager::getInstance().getBlankTexture());
-        glBindVertexArray(VAO);
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-        glBindVertexArray(0);
-        glBindTexture(GL_TEXTURE_2D, AtlasManager::getInstance().getAtlasTexture());
-        return;
-    }
-
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
     glBindVertexArray(0);
+
+    if(texturePath == "MISSING" || texturePath == "BLANK")
+        glBindTexture(GL_TEXTURE_2D, AtlasManager::getInstance().getAtlasTexture());
 }
 
 glm::mat4 Quad::getModelMatrix() const {
@@ -121,27 +124,14 @@ Quad::Quad(Quad&& other) noexcept
     : atlasTexture(std::move(other.atlasTexture)),
       texturePath(std::move(other.texturePath)),
       texInit(other.texInit),
-      VAO(other.VAO),
-      VBO(other.VBO),
-      EBO(other.EBO)
+      VAO(std::exchange(other.VAO, 0)),
+      VBO(std::exchange(other.VBO, 0)),
+      EBO(std::exchange(other.EBO, 0)),
+      transform(other.transform),
+      prevTransform(other.prevTransform)
 {
-    std::copy(
-        std::begin(other.vertices),
-        std::end(other.vertices),
-        std::begin(vertices)
-    );
-
-    std::copy(
-        std::begin(other.indices),
-        std::end(other.indices),
-        std::begin(indices)
-    );
-
-    transform = other.transform;
-
-    other.VAO = 0;
-    other.VBO = 0;
-    other.EBO = 0;
+    std::copy(std::begin(other.vertices), std::end(other.vertices), std::begin(vertices));
+    std::copy(std::begin(other.indices), std::end(other.indices), std::begin(indices));
 }
 
 Quad& Quad::operator=(Quad&& other) noexcept {

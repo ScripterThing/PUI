@@ -123,6 +123,9 @@ void TextManager::renderCenteredText(int x, int y, int centerX, float scale, con
 }
 
 void TextManager::renderText(int x, int y, float scale, const std::string& text) {
+    int currProgram;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &currProgram);
+
     float yo = activeFont->faceHeight * scale;
 
     fontShader.use();
@@ -166,6 +169,10 @@ void TextManager::renderText(int x, int y, float scale, const std::string& text)
     }
     glBindVertexArray(0);
     glBindTexture(GL_TEXTURE_2D, 0);
+
+    glActiveTexture(GL_TEXTURE0);
+
+    glUseProgram(currProgram);
 }
 
 TextManager::~TextManager() {

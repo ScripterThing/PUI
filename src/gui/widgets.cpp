@@ -5,6 +5,9 @@ void Panel::update(int mX, int mY) {
     GuiElement::update(mX, mY);
 
     for(auto& element : elements) {
+        if(!element->isActive())
+            continue;
+
         element->transform.offset = transform.screenPos();
         element->update(mX, mY);
     }
@@ -12,14 +15,18 @@ void Panel::update(int mX, int mY) {
 
 void Panel::click(int mX, int mY) {
     for(auto& element : elements) {
+        if(!element->isActive())
+            continue;
         element->processClick(mX, mY, GLFW_MOUSE_BUTTON_LEFT);
     }
 }
 
 void Panel::render(Shader& shader) {
     GuiElement::render(shader);
-    
+
     for(auto& element : elements) {
+        if(!element->isActive())
+            continue;
         element->render(shader);
     }
 }

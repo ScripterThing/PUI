@@ -1,6 +1,15 @@
 #include "core/screen.hpp"
 #include <memory>
 
+void checkGLError(const char* location) {
+    GLenum err;
+
+    while ((err = glGetError()) != GL_NO_ERROR) {
+        std::cout << "OpenGL error at "
+                  << location << ": " << err << std::endl;
+    }
+}
+
 Screen::Screen(int width, int height) : projection(), shader("blit"), font("resources/fonts/arial.ttf") {
     screenWidth = width;
     screenHeight = height;
@@ -27,6 +36,8 @@ void Screen::update(float deltatime) {
     runtime += deltatime;
 
     for(std::unique_ptr<GuiElement>& element : elements) {
+        if(!element->isActive())
+            continue;
         element->update(mouseX, mouseY);
     }
 
@@ -34,21 +45,37 @@ void Screen::update(float deltatime) {
 }
 
 void Screen::render(float deltatime) {
+    checkGLError("Render entry");
+
+    glDisable(GL_DEPTH_TEST);
+    checkGLError("After disabling depth test");
+
     shader.use();
+    checkGLError("After shader.use");
 
     glActiveTexture(GL_TEXTURE0);
+    checkGLError("After glActiveTexture");
+
     glBindTexture(GL_TEXTURE_2D, AtlasManager::getInstance().getAtlasTexture());
+    checkGLError("After atlas bind");
 
     shader.setMat4("u_projection", projection);
+    checkGLError("After setting projection");
 
-    for(std::unique_ptr<GuiElement>& element : elements) {
+    for (std::unique_ptr<GuiElement>& element : elements) {
+        if (!element->isActive())
+            continue;
+
         element->render(shader);
+        checkGLError("After element render");
     }
 }
 
 void Screen::inputDetected(int key, int action) {
     if(action == GLFW_PRESS)
         for(std::unique_ptr<GuiElement>& element : elements) {
+            if(!element->isActive())
+                continue;
             element->processClick(mouseX, mouseY, key);
         }
 }
