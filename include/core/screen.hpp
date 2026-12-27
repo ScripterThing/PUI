@@ -42,6 +42,8 @@ public:
         return reference;
     }
 
+    int rL;
+
     glm::mat4 projection;
 
     void windowChanged(int width, int height);

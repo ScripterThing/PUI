@@ -2,28 +2,39 @@
 
 #include <GLFW/glfw3.h>
 
-GuiElement::GuiElement(glm::ivec3 color, const std::string& texture) {
-    this->quad = new Quad(texture);
-
+GuiElement::GuiElement(glm::ivec3 color, const std::string& texture) : quad(texture) {
     this->color = color;
     this->transform.offset = glm::ivec2(0);
+    this->texturePath = texture;
 }
 
-GuiElement::~GuiElement() {
-    delete quad;
+GuiElement::~GuiElement() = default; 
+
+void GuiElement::setPosition(int x, int y) {
+    glm::ivec2 offset = glm::ivec2(0);
+    if(parent)
+        offset = parent->transform.screenPos();
+
+    transform.position = glm::ivec2(x, y);
+    transform.offset = offset;
+    quad.setPosition(glm::vec3(transform.screenPos().x, transform.screenPos().y, 0.0f));
+}
+
+void GuiElement::setSize(int w, int h) {
+    transform.size = glm::ivec2(w, h);
+    quad.setScale(glm::vec3(transform.size.x, transform.size.y, 0.0f));
 }
 
 void GuiElement::render(Shader& shader) {
-    quad->transform.position.x = transform.screenPos().x;
-    quad->transform.position.y = transform.screenPos().y;
-
-    quad->transform.scale.x = transform.size.x;
-    quad->transform.scale.y = transform.size.y;
+    shader.use();
 
     shader.setMat4("u_model", getModelMatrix());
-    shader.setVec3("color", glm::vec3((float)color.r / 255.0f, (float)color.g / 255.0f, (float)color.b / 255.0f));
+    if(texturePath != "MISSING")
+        shader.setVec3("color", glm::vec3((float)color.r / 255.0f, (float)color.g / 255.0f, (float)color.b / 255.0f));
+    else
+        shader.setVec3("color", glm::vec3(1.0f));
 
-    quad->render();
+    quad.render(shader);
 }
 
 void GuiElement::update(int mX, int mY) {
@@ -47,5 +58,5 @@ void GuiElement::processClick(int mX, int mY, int button) {
 }
 
 glm::mat4 GuiElement::getModelMatrix() const {
-   return quad->getModelMatrix(); 
+   return quad.getModelMatrix(); 
 }

@@ -3,6 +3,8 @@
 #include "gui/element.hpp"
 #include <functional>
 #include <utility>
+#include <type_traits>
+#include <memory>
 
 class Panel : public GuiElement {
 public:
@@ -11,11 +13,13 @@ public:
     }
 
     template<typename T, typename... Args>
+        requires std::derived_from<T, GuiElement>
     T& addElement(Args&&... args) {
         auto element = std::make_unique<T>(std::forward<Args>(args)...);
 
         T& reference = *element;
         elements.push_back(std::move(element));
+        reference.setParent(this);
 
         return reference;
     }

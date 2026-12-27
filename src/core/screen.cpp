@@ -45,30 +45,20 @@ void Screen::update(float deltatime) {
 }
 
 void Screen::render(float deltatime) {
-    checkGLError("Render entry");
-
     glDisable(GL_DEPTH_TEST);
-    checkGLError("After disabling depth test");
 
     shader.use();
-    checkGLError("After shader.use");
 
     glActiveTexture(GL_TEXTURE0);
-    checkGLError("After glActiveTexture");
-
     glBindTexture(GL_TEXTURE_2D, AtlasManager::getInstance().getAtlasTexture());
-    checkGLError("After atlas bind");
 
     shader.setMat4("u_projection", projection);
-    checkGLError("After setting projection");
-
     for (std::unique_ptr<GuiElement>& element : elements) {
         if (!element->isActive())
             continue;
-
         element->render(shader);
-        checkGLError("After element render");
     }
+    rL = 0;
 }
 
 void Screen::inputDetected(int key, int action) {

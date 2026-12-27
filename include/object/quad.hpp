@@ -31,10 +31,12 @@ public:
     Quad& operator=(Quad&& other) noexcept;
 
     void setTexture(const std::string& path);
+    void setPosition(glm::vec3 pos) { transform.position = pos; }
+    void setScale(glm::vec3 sc) { transform.scale = sc; setTexture(texturePath); }
 
     glm::mat4 getModelMatrix() const;
 
-    void render();
+    void render(Shader& shader);
 private:
     AtlasTexture atlasTexture;
 

@@ -47,11 +47,16 @@ public:
 
     virtual void render(Shader& shader);
 
+    void setParent(GuiElement* p) { parent = p; }
+
+    void setPosition(int x, int y);
+    void setSize(int w, int h);
+
     void setOnClick(std::function<void()> callback) { m_OnClick = callback; }
     void setOnHover(std::function<void()> callback) { m_OnHover = callback; }
     void setOnHoverLeft(std::function<void()> callback) { m_OnHoverLeft = callback; }
 
-    void setTexture(const std::string& texture) { quad->setTexture(texture); }
+    void setTexture(const std::string& texture) { quad.setTexture(texture); }
 
     void setActive(bool bl) { active = bl; }
 
@@ -65,7 +70,10 @@ protected:
     std::function<void()> m_OnHover;
     std::function<void()> m_OnHoverLeft;
 
-    Quad* quad;
+    GuiElement* parent = nullptr;
+
+    Quad quad;
+    std::string texturePath;
 
     bool active = true;
     bool hovered;

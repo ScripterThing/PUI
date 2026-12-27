@@ -1,4 +1,5 @@
 #include "object/quad.hpp"
+#include "core/screen.hpp"
 
 Quad::Quad(const std::string& texturePath) {
     this->texturePath = "";
@@ -77,13 +78,11 @@ void Quad::uploadGeometry() {
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
-void Quad::render() {
-    if(texturePath == "MISSING" || texturePath == "BLANK")
-        glBindTexture(GL_TEXTURE_2D, texturePath == "MISSING" ? AtlasManager::getInstance().getMissingTexture() : AtlasManager::getInstance().getBlankTexture());
-
-    if(!glm::all(glm::equal(prevTransform.scale, transform.scale))) {
-        //setTexture(texturePath);
-    }
+void Quad::render(Shader& shader) {
+    if(texturePath == "MISSING")
+        glBindTexture(GL_TEXTURE_2D, AtlasManager::getInstance().getMissingTexture());
+    if(texturePath == "BLANK")
+        glBindTexture(GL_TEXTURE_2D, AtlasManager::getInstance().getBlankTexture());
 
     prevTransform.position.x = transform.position.x;
     prevTransform.position.y = transform.position.y;

@@ -27,6 +27,7 @@ void Panel::render(Shader& shader) {
     for(auto& element : elements) {
         if(!element->isActive())
             continue;
+
         element->render(shader);
     }
 }
