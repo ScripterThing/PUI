@@ -46,11 +46,12 @@ public:
     void processClick(int mX, int mY, int button);
 
     virtual void render(Shader& shader);
+    
+    void parentUpdated();
+    void setParent(GuiElement* p) { parent = p; parentUpdated(); }
 
-    void setParent(GuiElement* p) { parent = p; }
-
-    void setPosition(int x, int y);
-    void setSize(int w, int h);
+    virtual void setPosition(int x, int y);
+    virtual void setSize(int w, int h);
 
     void setOnClick(std::function<void()> callback) { m_OnClick = callback; }
     void setOnHover(std::function<void()> callback) { m_OnHover = callback; }
@@ -63,7 +64,7 @@ public:
     glm::mat4 getModelMatrix() const;
     
     bool isActive() { return active; } 
-    bool isHovered() { return hovered; }
+    virtual bool isHovered() { return hovered; }
 
 protected:
     std::function<void()> m_OnClick;

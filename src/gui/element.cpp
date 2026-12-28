@@ -8,7 +8,14 @@ GuiElement::GuiElement(glm::ivec3 color, const std::string& texture) : quad(text
     this->texturePath = texture;
 }
 
-GuiElement::~GuiElement() = default; 
+GuiElement::~GuiElement() = default;
+
+void GuiElement::parentUpdated() {
+    if(parent) {
+        transform.offset = parent->transform.screenPos();
+        quad.setPosition(glm::vec3(transform.screenPos().x, transform.screenPos().y, 0.0f));
+    }
+}
 
 void GuiElement::setPosition(int x, int y) {
     glm::ivec2 offset = glm::ivec2(0);
