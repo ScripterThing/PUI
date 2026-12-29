@@ -1,7 +1,12 @@
 #include "core/face.hpp"
+#include "GLFW/glfw3.h"
+#include "gui/element.hpp"
+#include "gui/widgets.hpp"
+
+#include "core/window.hpp"
 
 void setupFilePanel(Panel& panel) {
-    ButtonStack& stack = panel.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& stack = panel.addElement<ButtonStack>(20, 63, 74);
     stack.setPosition(0, 0);
     stack.setSize(panel.transform.size.x, 300);
     stack.setMargin(4);
@@ -36,7 +41,7 @@ void setupFilePanel(Panel& panel) {
 }
 
 void setupEditPanel(Panel& panel) {
-    ButtonStack& stack = panel.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& stack = panel.addElement<ButtonStack>(20, 63, 74);
     stack.setPosition(0, 0);
     stack.setSize(panel.transform.size.x, 300);
     stack.setMargin(4);
@@ -74,7 +79,7 @@ void setupEditPanel(Panel& panel) {
 }
 
 void setupViewPanel(Panel& panel) {
-    ButtonStack& stack = panel.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& stack = panel.addElement<ButtonStack>(20, 63, 74);
     stack.setPosition(0, 0);
     stack.setSize(panel.transform.size.x, 300);
     stack.setMargin(4);
@@ -130,7 +135,7 @@ void setupViewPanel(Panel& panel) {
             themePtr->setActive(false);
     });
 
-    ButtonStack& themeStack = themeP.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& themeStack = themeP.addElement<ButtonStack>(20, 63, 74);
     themeStack.setPosition(0, 0);
     themeStack.setSize(themeP.transform.size.x, 100);
     themeStack.setMargin(4);
@@ -147,7 +152,7 @@ void setupViewPanel(Panel& panel) {
 }
 
 void setupInsertPanel(Panel& panel) {
-    ButtonStack& stack = panel.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& stack = panel.addElement<ButtonStack>(20, 63, 74);
     stack.setPosition(0, 0);
     stack.setSize(panel.transform.size.x, 300);
     stack.setMargin(4);
@@ -198,7 +203,7 @@ void setupInsertPanel(Panel& panel) {
             shapePtr->setActive(false);
     });
 
-    ButtonStack& shapeStack = shapeP.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& shapeStack = shapeP.addElement<ButtonStack>(20, 63, 74);
     shapeStack.setPosition(0, 0);
     shapeStack.setSize(shapeP.transform.size.x, 100);
     shapeStack.setMargin(4);
@@ -218,7 +223,7 @@ void setupInsertPanel(Panel& panel) {
 }
 
 void setupFormatPanel(Panel& panel) {
-    ButtonStack& stack = panel.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& stack = panel.addElement<ButtonStack>(20, 63, 74);
     stack.setPosition(0, 0);
     stack.setSize(100, 300);
     stack.setMargin(4);
@@ -288,17 +293,17 @@ void setupFormatPanel(Panel& panel) {
             textPtr->setActive(false);
     });
 
-    ButtonStack& fontStack = fontP.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& fontStack = fontP.addElement<ButtonStack>(20, 63, 74);
     fontStack.setPosition(0, 0);
     fontStack.setSize(fontP.transform.size.x, 100);
     fontStack.setMargin(4);
 
-    ButtonStack& sizeStack = sizeP.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& sizeStack = sizeP.addElement<ButtonStack>(20, 63, 74);
     sizeStack.setPosition(0, 0);
     sizeStack.setSize(sizeP.transform.size.x, 100);
     sizeStack.setMargin(4);
 
-    ButtonStack& textStack = textP.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    ButtonStack& textStack = textP.addElement<ButtonStack>(20, 63, 74);
     textStack.setPosition(0, 0);
     textStack.setSize(textP.transform.size.x, 100);
     textStack.setMargin(4);
@@ -334,12 +339,64 @@ void setupFormatPanel(Panel& panel) {
     });
 }
 
+void setupToolsPanel(Panel& panel) {
+    ButtonStack& stack = panel.addElement<ButtonStack>(20, 63, 74);
+    stack.setPosition(0, 0);
+    stack.setSize(100, 100);
+    stack.setMargin(4);
+
+    stack.addButton("Settings", false, [](GuiElement& self){
+        std::cout << "Settings" << std::endl;
+    });
+    stack.addButton("Customise", false, [](GuiElement& self){
+        std::cout << "Customize" << std::endl;
+    });
+    stack.addButton("Extensions", false, [](GuiElement& self){
+        std::cout << "Extensions" << std::endl;
+    });
+    stack.addButton("Developer Tools", false, [](GuiElement& self){
+        std::cout << "Developer Tools" << std::endl;
+    });
+    stack.addButton("Debug Console", false, [](GuiElement& self){
+        std::cout << "Debug Console" << std::endl;
+    });
+    stack.addButton("Performace Monitor", false, [](GuiElement& self){
+        std::cout << "Performace Monitor" << std::endl;
+    });
+}
+
+void setupWindowPanel(Panel& panel) {
+    ButtonStack& stack = panel.addElement<ButtonStack>(20, 63, 74);
+    stack.setPosition(0, 0);
+    stack.setSize(100, 100);
+    stack.setMargin(4);
+
+    stack.addButton("Minimize", false, [](GuiElement& self){
+            Window::minimize();
+    });
+    stack.addButton("Maximize", false, [](GuiElement& self){
+            Window::maximize();
+    });
+    stack.addButton("Restore", false, [](GuiElement& self){
+        std::cout << "Restore" << std::endl;
+    });
+    stack.addButton("Bring All to Front", false, [](GuiElement& self){
+        std::cout << "Brining All to Front" << std::endl;
+    });
+    stack.addButton("New Window", false, [](GuiElement& self){
+        std::cout << "New Window" << std::endl;
+    });
+    stack.addButton("Close Window", false, [](GuiElement& self){
+            Window::close();
+    });
+}
+
 Face::Face() {
     screen = &Screen::getInstance();
 }
 
 void Face::init() {
-    Panel& fileContentPanel = screen->addElement<Panel>(glm::ivec3(0, 33, 44));
+    Panel& fileContentPanel = screen->addElement<Panel>(0, 33, 44);
     fileContentPanel.setPosition(0, 25);
     fileContentPanel.setSize(150, 300);
     fileContentPanel.setActive(false);
@@ -349,7 +406,7 @@ void Face::init() {
 
     setupFilePanel(fileContentPanel);
 
-    Panel& editContentPanel = screen->addElement<Panel>(glm::ivec3(0, 33, 44));
+    Panel& editContentPanel = screen->addElement<Panel>(0, 33, 44);
     editContentPanel.setPosition(0, 25);
     editContentPanel.setSize(150, 300);
     editContentPanel.setActive(false);
@@ -359,7 +416,7 @@ void Face::init() {
 
     setupEditPanel(editContentPanel);
 
-    Panel& viewContentPanel = screen->addElement<Panel>(glm::ivec3(0, 33, 44));
+    Panel& viewContentPanel = screen->addElement<Panel>(0, 33, 44);
     viewContentPanel.setPosition(0, 25);
     viewContentPanel.setSize(170, 300);
     viewContentPanel.setActive(false);
@@ -369,7 +426,7 @@ void Face::init() {
 
     setupViewPanel(viewContentPanel);
 
-    Panel& insertContentPanel = screen->addElement<Panel>(glm::ivec3(0, 33, 44));
+    Panel& insertContentPanel = screen->addElement<Panel>(0, 33, 44);
     insertContentPanel.setPosition(0, 25);
     insertContentPanel.setSize(150, 300);
     insertContentPanel.setMargin(2);
@@ -379,7 +436,7 @@ void Face::init() {
 
     setupInsertPanel(insertContentPanel);
 
-    Panel& formatContentPanel = screen->addElement<Panel>(glm::ivec3(0, 33, 44));
+    Panel& formatContentPanel = screen->addElement<Panel>(0, 33, 44);
     formatContentPanel.setPosition(0, 25);
     formatContentPanel.setSize(150, 300);
     formatContentPanel.setMargin(2);
@@ -389,9 +446,35 @@ void Face::init() {
 
     setupFormatPanel(formatContentPanel);
 
-    Panel& p = screen->addElement<Panel>(glm::ivec3(0, 43, 54));
+    Panel& toolsContentPanel = screen->addElement<Panel>(0, 33, 44);
+    toolsContentPanel.setPosition(0, 25);
+    toolsContentPanel.setSize(150, 300);
+    toolsContentPanel.setMargin(2);
+    toolsContentPanel.setHeightAdaptive(true);
+    toolsContentPanel.setWidthAdaptive(true);
+    toolsContentPanel.setActive(false);
+
+    setupToolsPanel(toolsContentPanel);
+
+    Panel& windowP = screen->addElement<Panel>(0, 33, 44);
+    windowP.setPosition(0, 25);
+    windowP.setSize(150, 300);
+    windowP.setMargin(2);
+    windowP.setHeightAdaptive(true);
+    windowP.setWidthAdaptive(true);
+    windowP.setActive(false);
+
+    setupWindowPanel(windowP);
+
+    Panel& p = screen->addElement<Panel>(0, 43, 54);
     p.setPosition(0, 0);
     p.setSize(screen->width(), 25);
+    p.setHorizontalAnchor(FULL_WIDTH);
+
+    HorizontalButtonStack& bS = p.addElement<HorizontalButtonStack>(20, 63, 74);
+    bS.setPosition(0, 0);
+    bS.setSize(0, 25);
+    bS.setMargin(2);
 
     Panel* contPtr = &fileContentPanel;
     fileContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
@@ -418,64 +501,73 @@ void Face::init() {
         self.setActive(false);
     });
 
-    Button& b = p.addElement<Button>(glm::ivec3(20, 63, 74), "File");
-    b.setPosition(2, 2);
-    b.setSize(50, 20);
-    b.setOnClick([contPtr](GuiElement& self){
+    Panel* toolPtr = &toolsContentPanel;
+    toolsContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
+        self.setActive(false);
+    });
+
+    Panel* windowPtr = &windowP;
+    windowP.setOnHoverChildrenLeft([](GuiElement& self){
+        self.setActive(false);
+    });
+
+    Button& b = bS.addButton("File", true, [contPtr](GuiElement& self){
         contPtr->setActive(true);
-        contPtr->setPosition(2, contPtr->transform.position.y);
+        contPtr->setPosition(self.transform.position.x, 25);
     });
     b.setOnHoverLeft([contPtr](GuiElement& self){
         if(!contPtr->areChildrenHovered())
             contPtr->setActive(false);
     });
 
-    Button& eB = p.addElement<Button>(glm::ivec3(20, 63, 74), "Edit");
-    eB.setPosition(56, 2);
-    eB.setSize(50, 20);
-    eB.setOnClick([editPtr](GuiElement& self){
+    Button& eB = bS.addButton("Edit", true, [editPtr](GuiElement& self){
         editPtr->setActive(true);
-        editPtr->setPosition(56, editPtr->transform.position.y);
+        editPtr->setPosition(self.transform.position.x, 25);
     });
     eB.setOnHoverLeft([editPtr](GuiElement& self){
         if(!editPtr->areChildrenHovered())
             editPtr->setActive(false);
     });
 
-    Button& vB = p.addElement<Button>(glm::ivec3(20, 63, 74), "View");
-    vB.setPosition(110, 2);
-    vB.setSize(50, 20);
-    vB.setOnClick([viewPtr](GuiElement& self){
+    Button& vB = bS.addButton("View", true, [viewPtr](GuiElement& self){
         viewPtr->setActive(true);
-        viewPtr->setPosition(110, viewPtr->transform.position.y);
+        viewPtr->setPosition(self.transform.position.x, 25);
     });
     vB.setOnHoverLeft([viewPtr](GuiElement& self){
         if(!viewPtr->areChildrenHovered())
             viewPtr->setActive(false);
     });
 
-    Button& iB = p.addElement<Button>(glm::ivec3(20, 63, 74), "Insert");
-    iB.setPosition(164, 2);
-    iB.setSize(70, 20);
-    iB.setOnClick([insPtr](GuiElement& self){
+    Button& iB = bS.addButton("Insert", true, [insPtr](GuiElement& self){
         insPtr->setActive(true);
-        insPtr->setPosition(164, insPtr->transform.position.y);
+        insPtr->setPosition(self.transform.position.x, 25);
     });
     iB.setOnHoverLeft([insPtr](GuiElement& self){
         if(!insPtr->areChildrenHovered())
             insPtr->setActive(false);
     });
 
-    Button& fB = p.addElement<Button>(glm::ivec3(20, 63, 74), "Format");
-    fB.setPosition(238, 2);
-    fB.setSize(70, 20);
-    fB.setOnClick([forPtr](GuiElement& self){
+    Button& fB = bS.addButton("Format", true, [forPtr](GuiElement& self){
         forPtr->setActive(true);
-        forPtr->setPosition(238, forPtr->transform.position.y);
+        forPtr->setPosition(self.transform.position.x, 25);
     });
     fB.setOnHoverLeft([forPtr](GuiElement& self){
         if(!forPtr->areChildrenHovered())
             forPtr->setActive(false);
+    });
+
+    Button& tB = bS.addButton("Tools", true, [toolPtr](GuiElement& self){
+        toolPtr->setActive(true);
+        toolPtr->setPosition(self.transform.position.x, 25);
+    });
+    tB.setOnHoverLeft([toolPtr](GuiElement& self){
+        if(!toolPtr->areChildrenHovered())
+            toolPtr->setActive(false);
+    });
+
+    Button& wB = bS.addButton("Window", true, [windowPtr](GuiElement& self){
+        windowPtr->setActive(true);
+        windowPtr->setPosition(self.transform.position.x, 25);
     });
 }
 

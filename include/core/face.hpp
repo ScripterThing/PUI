@@ -2,6 +2,8 @@
 
 #include "core/screen.hpp"
 
+class Window;
+
 class Face {
 public:
     Face();

@@ -1,4 +1,6 @@
 #include "core/window.hpp"
+#include "core/face.hpp"
+#include <memory>
 
 using namespace std::chrono;
 
@@ -46,11 +48,13 @@ Window::Window(int width, int height, const char* title): screen(Screen::getInst
     glfwSetFramebufferSizeCallback(handle, FramebufferSizeCallback);
     glfwSetKeyCallback(handle, KeyCallback);
     glfwSetMouseButtonCallback(handle, MouseButtonCallback);
+
+    face = std::make_unique<Face>();
 }
 
 void Window::init() {
     screen.init();
-    face.init();
+    face->init();
 
     lastFrame = high_resolution_clock::now();
 
@@ -73,7 +77,7 @@ void Window::update() {
     glClear(GL_COLOR_BUFFER_BIT);
 
     screen.update(deltatime);
-    face.update(deltatime);
+    face->update(deltatime);
 
     glfwSwapBuffers(handle);
     glfwPollEvents();

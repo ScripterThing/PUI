@@ -12,6 +12,12 @@
 
 #include "ui.hpp"
 
+enum SizeAnchor {
+    NONE,
+    FULL_WIDTH,
+    FULL_HEIGHT
+};
+
 enum SizeContribution {
     Include,
     Exclude
@@ -65,6 +71,9 @@ public:
     virtual void setPosition(int x, int y, bool report = true);
     virtual void setSize(int w, int h, bool report = true);
 
+    void setHorizontalAnchor(SizeAnchor anchor) { horizontalAnchor = anchor; }
+    void setVerticalAnchor(SizeAnchor anchor) { verticalAnchor = anchor; }
+
     void setOnClick(std::function<void(GuiElement&)> callback) { m_OnClick = callback; }
     void setOnHover(std::function<void(GuiElement&)> callback) { m_OnHover = callback; }
     void setOnHoverLeft(std::function<void(GuiElement&)> callback) { m_OnHoverLeft = callback; }
@@ -97,6 +106,8 @@ protected:
     std::function<void(GuiElement&)> m_OnHoverLeft;
     std::function<void(GuiElement&)> m_OnHoverChildrenLeft;
 
+    SizeAnchor horizontalAnchor = SizeAnchor::NONE;
+    SizeAnchor verticalAnchor = SizeAnchor::NONE;
     SizeContribution contribution = SizeContribution::Include;
 
     GuiElement* parent = nullptr;

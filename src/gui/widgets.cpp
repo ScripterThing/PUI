@@ -99,14 +99,51 @@ void ButtonStack::render(Shader &shader) {
 
 Button& ButtonStack::addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick) {
     Button& button = addElement<Button>(buttonColor, text);
-    button.setPosition(margin, ((elements.size() - 1) * buttonHeight) + (elements.size() * margin), false);
+
+    int pY = maxHeight + margin;
+
+    button.setPosition(margin, pY, false);
     button.setSize(50, buttonHeight, false);
     button.setBgColor(buttonColor);
     button.setOnClick(onClick);
     button.setTextCentered(textCentered);
     button.setWidthAdaptive(true);
 
+    maxHeight = pY + buttonHeight;
+
     button.setSize(button.getTextWidth(), buttonHeight);
+
+    return button;
+}
+
+void HorizontalButtonStack::update(int mX, int mY) {
+    Panel::update(mX, mY);
+}
+
+void HorizontalButtonStack::render(Shader& shader) {
+    for(auto& element : elements) {
+        if(!element->isActive())
+            continue;
+        element->render(shader);
+    }
+}
+
+Button& HorizontalButtonStack::addButton(const std::string &text, bool textCentered, std::function<void (GuiElement &)> onClick) {
+    Button& button = addElement<Button>(buttonColor, text);
+
+    int pX = maxWidth + margin * 2;
+
+    button.setMargin(4);
+    button.setPosition(pX, margin, false);
+    button.setSize(50, buttonHeight, false);
+    button.setBgColor(buttonColor);
+    button.setOnClick(onClick);
+    button.setTextCentered(textCentered);
+    button.setWidthAdaptive(false);
+
+    maxWidth = pX + button.getTextWidth() + button.getMargin();
+
+    button.setSize(button.getTextWidth() + button.getMargin(), buttonHeight);
 
     return button;
 }

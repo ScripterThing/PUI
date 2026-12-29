@@ -56,6 +56,9 @@ public:
 
     int width() const { return screenWidth; }
     int height() const { return screenHeight; }
+
+    static int getWidth() { return getInstance().width(); }
+    static int getHeight() { return getInstance().height(); }
 private:
     Screen(int width, int height);
     ~Screen();

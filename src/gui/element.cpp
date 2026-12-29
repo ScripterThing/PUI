@@ -1,3 +1,4 @@
+#include "core/screen.hpp"
 #include "gui/element.hpp"
 
 #include <GLFW/glfw3.h>
@@ -56,6 +57,27 @@ void GuiElement::render(Shader& shader) {
 }
 
 void GuiElement::update(int mX, int mY) {
+    if(horizontalAnchor == FULL_WIDTH) {
+        int w;
+        if(parent) {
+            w = parent->transform.size.x;
+        }
+        else {
+            w = Screen::getWidth(); 
+        }
+        transform.position.x = 0;
+        transform.size.x = w;
+    }
+    if(verticalAnchor == FULL_HEIGHT) {
+        int h;
+        if(parent)
+            h = parent->transform.size.y;
+        else
+            h = Screen::getHeight();
+        transform.position.y = 0;
+        transform.size.y = h;
+    }
+
     quad.setPosition(glm::vec3(transform.screenPos().x, transform.screenPos().y, 0.0f));
     quad.setScale(glm::vec3(transform.size.x, transform.size.y, 0.0f));
 

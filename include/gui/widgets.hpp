@@ -6,11 +6,12 @@
 #include <type_traits>
 #include <memory>
 
+class Screen;
+
 class Panel : public GuiElement {
 public:
-    Panel(glm::ivec3 color, const std::string& texture = "BLANK") : GuiElement(color, texture) {
-                
-    }
+    Panel(int r, int g, int b, const std::string& texture = "BLANK") : GuiElement(glm::ivec3(r, g, b), texture) {}
+    Panel(glm::ivec3 color, const std::string& texture = "BLANK") : GuiElement(color, texture) {}
 
     template<typename T, typename... Args>
         requires std::derived_from<T, GuiElement>
@@ -53,14 +54,13 @@ protected:
 
 class Button : public GuiElement {
 public:
-    Button(glm::ivec3 color, std::string text, const std::string& texture = "BLANK") : GuiElement(color, texture) {
-        bgColor = color;
-        this->text = text;
-        this->setWidthAdaptive(true);
-    }
+    Button(int r, int g, int b, std::string text, const std::string& texture = "BLANK") : GuiElement(glm::ivec3(r, g, b), texture), bgColor(color), text(text), adaptiveWidth(true) {} 
+
+    Button(glm::ivec3 color, std::string text, const std::string& texture = "BLANK") : GuiElement(color, texture), bgColor(color), text(text), adaptiveWidth(true) {}
 
     void setWidthAdaptive(bool bl) { adaptiveWidth = bl; childUpdated(); }
 
+    void setBgColor(int r, int g, int b) { bgColor = glm::ivec3(r, g, b); }
     void setBgColor(glm::ivec3 col) { bgColor = col; }
 
     void setTextCentered(bool bl) { centered = bl; }
@@ -87,10 +87,12 @@ protected:
 
 class ButtonStack : public Panel {
 public:
-    ButtonStack(glm::ivec3 color) : Panel(glm::ivec3(0), "BLANK") {
-        this->buttonColor = color;
-        setHeightAdaptive(true);
-        setWidthAdaptive(true);
+    ButtonStack(int r, int g, int b) : Panel(glm::ivec3(0), "BLANK"), buttonColor(glm::ivec3(r, g, b)) {
+        setSizeAdaptive(true);
+    }
+
+    ButtonStack(glm::ivec3 color) : Panel(glm::ivec3(0), "BLANK"), buttonColor(color) {
+        setSizeAdaptive(true);
     }
 
     Button& addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick);
@@ -104,4 +106,31 @@ public:
 protected:
     int buttonHeight = 20;
     glm::ivec3 buttonColor = glm::ivec3(0);
+
+    int maxHeight = 0;
+};
+
+class HorizontalButtonStack : public Panel {
+public:
+    HorizontalButtonStack(int r, int g, int b) : Panel(glm::ivec3(0), "BLANK"), buttonColor(glm::ivec3(r, g, b)) {
+        setWidthAdaptive(true);
+    }
+
+    HorizontalButtonStack(glm::ivec3 color) : Panel(glm::ivec3(0), "BLANK"), buttonColor(color) {
+        setWidthAdaptive(true);
+    }
+
+    Button& addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick);
+
+    void setButtonColor(int r, int g, int b) { buttonColor = glm::ivec3(r, g, b); }
+    void setButtonColor(glm::ivec3 color) { buttonColor = color; }
+
+    void update(int mX, int mY) override;
+    void render(Shader& shader) override;
+
+protected:
+    int buttonHeight = 20;
+    glm::ivec3 buttonColor = glm::ivec3(0);
+
+    int maxWidth = 0;
 };
