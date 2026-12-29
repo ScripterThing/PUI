@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #define GLM_ENABLE_EXPERIMENTAL
 
 #include <iostream>
@@ -20,6 +21,8 @@
 #include "gui/element.hpp"
 #include "gui/widgets.hpp"
 #include "gui/font.hpp"
+
+#include "ui.hpp"
 
 class Screen {
 public:

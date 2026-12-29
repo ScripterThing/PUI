@@ -10,6 +10,13 @@
 #include "object/quad.hpp"
 #include "gui/font.hpp"
 
+#include "ui.hpp"
+
+enum SizeContribution {
+    Include,
+    Exclude
+};
+
 struct UiTransform {
     glm::ivec2 position;
     glm::ivec2 size;
@@ -22,6 +29,11 @@ struct UiTransform {
     int left() const { return screenPos().x; }
     int right() const { return screenPos().x + size.x; }
     int bottom() const { return screenPos().y + size.y; }
+
+    int relTop() const { return position.y; }
+    int relLeft() const { return position.x; }
+    int relRight() const { return position.x + size.x; }
+    int relBottom() const { return position.y + size.y; }
 
     int centerX() const { return screenPos().x + (size.x / 2); }
     int centerY() const { return screenPos().y + (size.y / 2); }
@@ -53,23 +65,36 @@ public:
     virtual void setPosition(int x, int y);
     virtual void setSize(int w, int h);
 
-    void setOnClick(std::function<void()> callback) { m_OnClick = callback; }
-    void setOnHover(std::function<void()> callback) { m_OnHover = callback; }
-    void setOnHoverLeft(std::function<void()> callback) { m_OnHoverLeft = callback; }
+    void setOnClick(std::function<void(GuiElement&)> callback) { m_OnClick = callback; }
+    void setOnHover(std::function<void(GuiElement&)> callback) { m_OnHover = callback; }
+    void setOnHoverLeft(std::function<void(GuiElement&)> callback) { m_OnHoverLeft = callback; }
+    void setOnHoverChildrenLeft(std::function<void(GuiElement&)> callback) { m_OnHoverChildrenLeft = callback; }
 
     void setTexture(const std::string& texture) { quad.setTexture(texture); }
 
     void setActive(bool bl) { active = bl; }
 
+    void setSizeContribution(SizeContribution sz) { contribution = sz; }
+
+    virtual bool childrenHovered() { return hovered; }
+
+    SizeContribution getSizeContribution() { return contribution; }
+
     glm::mat4 getModelMatrix() const;
     
     bool isActive() { return active; } 
     virtual bool isHovered() { return hovered; }
+    bool areChildrenHovered() { return childrenHover; }
+
+    virtual void childUpdated();
 
 protected:
-    std::function<void()> m_OnClick;
-    std::function<void()> m_OnHover;
-    std::function<void()> m_OnHoverLeft;
+    std::function<void(GuiElement&)> m_OnClick;
+    std::function<void(GuiElement&)> m_OnHover;
+    std::function<void(GuiElement&)> m_OnHoverLeft;
+    std::function<void(GuiElement&)> m_OnHoverChildrenLeft;
+
+    SizeContribution contribution = SizeContribution::Include;
 
     GuiElement* parent = nullptr;
 
@@ -77,9 +102,11 @@ protected:
     std::string texturePath;
 
     bool active = true;
-    bool hovered;
+    bool hovered = false;
+    bool childrenHover = false;
 
-    virtual void hoverLeft(int mX, int mY) { if(m_OnHoverLeft) m_OnHoverLeft(); }
-    virtual void hover(int mX, int mY) { if(m_OnHover) m_OnHover(); }
-    virtual void click(int mX, int mY) { if(m_OnClick) m_OnClick(); }
+    virtual void hoverChildrenLeft(int mY, int mX);
+    virtual void hoverLeft(int mX, int mY); 
+    virtual void hover(int mX, int mY) { if(m_OnHover) m_OnHover(*this); }
+    virtual void click(int mX, int mY) { if(m_OnClick) m_OnClick(*this); }
 };

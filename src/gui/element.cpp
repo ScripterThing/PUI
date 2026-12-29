@@ -17,6 +17,11 @@ void GuiElement::parentUpdated() {
     }
 }
 
+void GuiElement::childUpdated() {
+    if(parent)
+        parent->childUpdated();
+}
+
 void GuiElement::setPosition(int x, int y) {
     glm::ivec2 offset = glm::ivec2(0);
     if(parent)
@@ -25,11 +30,15 @@ void GuiElement::setPosition(int x, int y) {
     transform.position = glm::ivec2(x, y);
     transform.offset = offset;
     quad.setPosition(glm::vec3(transform.screenPos().x, transform.screenPos().y, 0.0f));
+
+    childUpdated();
 }
 
 void GuiElement::setSize(int w, int h) {
     transform.size = glm::ivec2(w, h);
     quad.setScale(glm::vec3(transform.size.x, transform.size.y, 0.0f));
+
+    childUpdated();
 }
 
 void GuiElement::render(Shader& shader) {
@@ -45,6 +54,9 @@ void GuiElement::render(Shader& shader) {
 }
 
 void GuiElement::update(int mX, int mY) {
+    quad.setPosition(glm::vec3(transform.screenPos().x, transform.screenPos().y, 0.0f));
+    quad.setScale(glm::vec3(transform.size.x, transform.size.y, 0.0f));
+
     if(mX <= transform.right() && mY <= transform.bottom() && mX >= transform.left() && mY >= transform.top()) {
         if(!hovered)
             hover(mX, mY);
@@ -52,15 +64,37 @@ void GuiElement::update(int mX, int mY) {
         hovered = true;
     }
     else {
-        if(hovered)
-           hoverLeft(mX, mY); 
-
+        if(hovered) {
+            hoverLeft(mX, mY);
+        }
+        
         hovered = false;
+    }
+
+    bool chHov = childrenHovered();
+    if(chHov != childrenHover) {
+        childrenHover = chHov;
+        if(!childrenHover)
+            hoverChildrenLeft(mX, mY);
     }
 }
 
+void GuiElement::hoverChildrenLeft(int mY, int mX) {
+    UI::Schedule([this](){
+        if(this->m_OnHoverChildrenLeft)
+            this->m_OnHoverChildrenLeft(*this);
+    }, 50);
+}
+
+void GuiElement::hoverLeft(int mX, int mY) {
+    UI::Schedule([this](){
+        if(this->m_OnHoverLeft)
+            this->m_OnHoverLeft(*this);
+    }, 50);
+}
+
 void GuiElement::processClick(int mX, int mY, int button) {
-    if(hovered && button == GLFW_MOUSE_BUTTON_LEFT)
+    if((hovered || childrenHover) && button == GLFW_MOUSE_BUTTON_LEFT)
         click(mX, mY);
 }
 

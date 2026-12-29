@@ -1,4 +1,5 @@
 #include "core/screen.hpp"
+#include "ui.hpp"
 #include <memory>
 
 void checkGLError(const char* location) {
@@ -34,6 +35,8 @@ void Screen::init() {
 
 void Screen::update(float deltatime) {
     runtime += deltatime;
+
+    UI::Update();
 
     for(std::unique_ptr<GuiElement>& element : elements) {
         if(!element->isActive())
