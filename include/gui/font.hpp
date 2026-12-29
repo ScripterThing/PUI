@@ -62,6 +62,9 @@ public:
 
     Font& getFont(std::string& name) { return fonts.at(name); }
 
+    static float getWidth(const std::string& text, float scale);
+    static void setFont(const std::string& name) { getInstance().setActiveFont(name); }
+
 private:
     TextManager();
     ~TextManager();

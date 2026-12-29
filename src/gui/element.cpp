@@ -22,7 +22,7 @@ void GuiElement::childUpdated() {
         parent->childUpdated();
 }
 
-void GuiElement::setPosition(int x, int y) {
+void GuiElement::setPosition(int x, int y, bool report) {
     glm::ivec2 offset = glm::ivec2(0);
     if(parent)
         offset = parent->transform.screenPos();
@@ -31,14 +31,16 @@ void GuiElement::setPosition(int x, int y) {
     transform.offset = offset;
     quad.setPosition(glm::vec3(transform.screenPos().x, transform.screenPos().y, 0.0f));
 
-    childUpdated();
+    if(report)
+        childUpdated();
 }
 
-void GuiElement::setSize(int w, int h) {
+void GuiElement::setSize(int w, int h, bool report) {
     transform.size = glm::ivec2(w, h);
     quad.setScale(glm::vec3(transform.size.x, transform.size.y, 0.0f));
 
-    childUpdated();
+    if(report)
+        childUpdated();
 }
 
 void GuiElement::render(Shader& shader) {

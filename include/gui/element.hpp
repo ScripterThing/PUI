@@ -50,8 +50,8 @@ public:
     GuiElement(GuiElement&& other) noexcept = default;
     GuiElement& operator=(GuiElement&& other) noexcept = default;
 
-    UiTransform transform;
-    glm::ivec3 color;
+    UiTransform transform = {glm::ivec2(0), glm::ivec2(0), glm::ivec2(0)};
+    glm::ivec3 color = glm::ivec3(0);
 
     virtual void update(int mX, int mY);
 
@@ -59,11 +59,11 @@ public:
 
     virtual void render(Shader& shader);
     
-    void parentUpdated();
+    virtual void parentUpdated();
     void setParent(GuiElement* p) { parent = p; parentUpdated(); }
 
-    virtual void setPosition(int x, int y);
-    virtual void setSize(int w, int h);
+    virtual void setPosition(int x, int y, bool report = true);
+    virtual void setSize(int w, int h, bool report = true);
 
     void setOnClick(std::function<void(GuiElement&)> callback) { m_OnClick = callback; }
     void setOnHover(std::function<void(GuiElement&)> callback) { m_OnHover = callback; }
@@ -75,6 +75,9 @@ public:
     void setActive(bool bl) { active = bl; }
 
     void setSizeContribution(SizeContribution sz) { contribution = sz; }
+
+    void setMargin(int m) { margin = m; }
+    int getMargin() { return margin; }
 
     virtual bool childrenHovered() { return hovered; }
 
@@ -100,6 +103,8 @@ protected:
 
     Quad quad;
     std::string texturePath;
+
+    int margin = 0;
 
     bool active = true;
     bool hovered = false;

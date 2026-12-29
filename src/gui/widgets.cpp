@@ -2,13 +2,13 @@
 #include "GLFW/glfw3.h"
 #include "gui/element.hpp"
 
-void Panel::setPosition(int x, int y) {
-    GuiElement::setPosition(x, y);
+void Panel::setPosition(int x, int y, bool report) {
+    GuiElement::setPosition(x, y, report);
     informChildrenOfUpdate();
 }
 
-void Panel::setSize(int w, int h) {
-    GuiElement::setSize(w, h);
+void Panel::setSize(int w, int h, bool report) {
+    GuiElement::setSize(w, h, report);
     informChildrenOfUpdate();
 }
 
@@ -35,9 +35,9 @@ void Panel::childUpdated() {
     }
 
     if(adaptiveHeight && maxHeight != transform.size.y)
-        setSize(transform.size.x, maxHeight);
+        setSize(transform.size.x, maxHeight, false);
     if(adaptiveWidth && maxWidth != transform.size.x)
-        setSize(maxWidth, transform.size.y); 
+        setSize(maxWidth, transform.size.y, false); 
 }
 
 void Panel::update(int mX, int mY) {
@@ -99,13 +99,30 @@ void ButtonStack::render(Shader &shader) {
 
 Button& ButtonStack::addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick) {
     Button& button = addElement<Button>(buttonColor, text);
-    button.setPosition(margin, ((elements.size() - 1) * buttonHeight) + (elements.size() * margin));
-    button.setSize(transform.size.x - margin * 2, buttonHeight);
+    button.setPosition(margin, ((elements.size() - 1) * buttonHeight) + (elements.size() * margin), false);
+    button.setSize(50, buttonHeight, false);
     button.setBgColor(buttonColor);
     button.setOnClick(onClick);
     button.setTextCentered(textCentered);
+    button.setWidthAdaptive(true);
+
+    button.setSize(button.getTextWidth(), buttonHeight);
 
     return button;
+}
+
+void Button::parentUpdated() {
+    if(adaptiveWidth) {
+        int w = ((parent->transform.size.x - transform.position.x) + margin) - parent->getMargin();
+        setSize(w, transform.size.y, false);
+    }
+}
+
+int Button::getTextWidth() {
+    float sc = (transform.size.y / 48.0f) - ((float)margin / 48.0f);
+    float w = TextManager::getWidth(this->text, sc);
+
+    return (int)w;
 }
 
 void Button::render(Shader& shader) {

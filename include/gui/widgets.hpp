@@ -6,8 +6,6 @@
 #include <type_traits>
 #include <memory>
 
-
-
 class Panel : public GuiElement {
 public:
     Panel(glm::ivec3 color, const std::string& texture = "BLANK") : GuiElement(color, texture) {
@@ -22,32 +20,28 @@ public:
         T& reference = *element;
         elements.push_back(std::move(element));
         reference.setParent(this);
-
-        childUpdated();
+        reference.childUpdated();
 
         return reference;
     }
     
-    void setPosition(int x, int y) override;
-    void setSize(int w, int h) override;
+    void setPosition(int x, int y, bool report = true) override;
+    void setSize(int w, int h, bool report = true) override;
 
     void childUpdated() override;
 
     void setMargin(int m) { margin = m; }
     void setHeightAdaptive(bool bl) { adaptiveHeight = bl; }
     void setWidthAdaptive(bool bl) { adaptiveWidth = bl; }
+    void setSizeAdaptive(bool bl) { adaptiveHeight = bl; adaptiveWidth = bl; }
 
     void update(int mX, int mY) override;
     void render(Shader& shader) override;
 
     bool childrenHovered() override;
 
-    int getMargin() const { return margin; }
-
 protected:
     std::vector<std::unique_ptr<GuiElement>> elements;
-
-    int margin = 0;
 
     bool adaptiveHeight = false; 
     bool adaptiveWidth = false;
@@ -62,16 +56,25 @@ public:
     Button(glm::ivec3 color, std::string text, const std::string& texture = "BLANK") : GuiElement(color, texture) {
         bgColor = color;
         this->text = text;
+        this->setWidthAdaptive(true);
     }
+
+    void setWidthAdaptive(bool bl) { adaptiveWidth = bl; childUpdated(); }
 
     void setBgColor(glm::ivec3 col) { bgColor = col; }
 
     void setTextCentered(bool bl) { centered = bl; }
 
-    void update(int mX, int mY) override;
+    void parentUpdated() override;
 
+    void update(int mX, int mY) override;
     void render(Shader& shader) override;
+
+    int getTextWidth();
+
 protected:
+    bool adaptiveWidth = false;
+
     glm::ivec3 bgColor;
 
     std::string text;
@@ -87,6 +90,7 @@ public:
     ButtonStack(glm::ivec3 color) : Panel(glm::ivec3(0), "BLANK") {
         this->buttonColor = color;
         setHeightAdaptive(true);
+        setWidthAdaptive(true);
     }
 
     Button& addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick);

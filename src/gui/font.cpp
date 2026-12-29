@@ -107,15 +107,19 @@ void TextManager::init() {
         font.init();
     }
 }
-void TextManager::renderCenteredText(int x, int y, int centerX, float scale, const std::string& text) {
-    float w = 0;
 
+float TextManager::getWidth(const std::string& text, float scale) {
+    float w = 0;
     std::string::const_iterator c;
     for(c = text.begin(); c != text.end(); c++) {
-        Character ch = activeFont->getCharacters()[*c];
-
+        Character ch = getInstance().activeFont->getCharacters()[*c];
         w += (ch.advance >> 6) * scale;
     }
+    return w;
+}
+
+void TextManager::renderCenteredText(int x, int y, int centerX, float scale, const std::string& text) {
+    float w = getWidth(text, scale);
 
     int newX = centerX - static_cast<int>(w / 2.0f);
 

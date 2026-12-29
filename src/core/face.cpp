@@ -80,12 +80,12 @@ void setupViewPanel(Panel& panel) {
     stack.setMargin(4);
 
     Panel& themeP = panel.addElement<Panel>(panel.color);
-    themeP.setPosition(panel.transform.size.x, 0);
+    themeP.setPosition(0, 0);
     themeP.setSize(160, 100);
     themeP.setMargin(4);
-    themeP.setHeightAdaptive(true);
+    themeP.setSizeAdaptive(true);
     themeP.setActive(false);
-    themeP.setSizeContribution(SizeContribution::Exclude);
+    themeP.setSizeContribution(Exclude);
 
     themeP.setOnHoverLeft([](GuiElement& self){
         self.setActive(false);
@@ -122,7 +122,7 @@ void setupViewPanel(Panel& panel) {
         std::cout << "Showing Rulers" << std::endl;
     });
     Button& themeB = stack.addButton("Theme", false, [themePtr, stackPtr](GuiElement& self){
-        themePtr->setPosition(themePtr->transform.position.x, self.transform.position.y + stackPtr->transform.position.y);
+        themePtr->setPosition(stackPtr->transform.size.x, self.transform.position.y);
         themePtr->setActive(true);
     });
     themeB.setOnHoverLeft([themePtr](GuiElement& self){
@@ -153,11 +153,11 @@ void setupInsertPanel(Panel& panel) {
     stack.setMargin(4);
 
     Panel& shapeP = panel.addElement<Panel>(panel.color);
-    shapeP.setPosition(panel.transform.size.x, 0);
+    shapeP.setPosition(0, 0);
     shapeP.setSize(120, 100);
     shapeP.setMargin(4);
-    shapeP.setHeightAdaptive(true);
-    shapeP.setSizeContribution(SizeContribution::Exclude);
+    shapeP.setSizeAdaptive(true);
+    shapeP.setSizeContribution(Exclude);
     shapeP.setActive(false);
 
     shapeP.setOnHoverLeft([](GuiElement& self){
@@ -165,6 +165,7 @@ void setupInsertPanel(Panel& panel) {
     });
 
     Panel* shapePtr = &shapeP;
+    ButtonStack* stackPtr = &stack;
 
     stack.addButton("Text", false, [](GuiElement& self){
         std::cout << "Texting" << std::endl;
@@ -172,8 +173,8 @@ void setupInsertPanel(Panel& panel) {
     stack.addButton("Image", false, [](GuiElement& self){
         std::cout << "Imaging" << std::endl;
     });
-    Button& shapeB = stack.addButton("Shape", false, [shapePtr](GuiElement& self){
-        shapePtr->setPosition(shapePtr->transform.position.x, self.transform.relTop());
+    Button& shapeB = stack.addButton("Shape", false, [shapePtr, stackPtr](GuiElement& self){
+        shapePtr->setPosition(stackPtr->transform.size.x, self.transform.relTop());
         shapePtr->setActive(true);
     });
     stack.addButton("Table", false, [](GuiElement& self){
@@ -216,6 +217,123 @@ void setupInsertPanel(Panel& panel) {
     });
 }
 
+void setupFormatPanel(Panel& panel) {
+    ButtonStack& stack = panel.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    stack.setPosition(0, 0);
+    stack.setSize(100, 300);
+    stack.setMargin(4);
+
+    Panel& fontP = panel.addElement<Panel>(panel.color);
+    fontP.setPosition(0, 0);
+    fontP.setSize(100, 100);
+    fontP.setMargin(4);
+    fontP.setSizeAdaptive(true);
+    fontP.setSizeContribution(Exclude);
+    fontP.setActive(false);
+
+    Panel& sizeP = panel.addElement<Panel>(panel.color);
+    sizeP.setPosition(0, 0);
+    sizeP.setSize(100, 100);
+    sizeP.setMargin(4);
+    sizeP.setSizeAdaptive(true);
+    sizeP.setSizeContribution(Exclude);
+    sizeP.setActive(false);
+
+    Panel& textP = panel.addElement<Panel>(panel.color);
+    textP.setPosition(0, 0);
+    textP.setSize(100, 100);
+    textP.setMargin(4);
+    textP.setSizeAdaptive(true);
+    textP.setSizeContribution(Exclude);
+    textP.setActive(false);
+
+    fontP.setOnHoverLeft([](GuiElement& self){
+        self.setActive(false);
+    });
+    sizeP.setOnHoverLeft([](GuiElement& self){
+        self.setActive(false);
+    });
+    textP.setOnHoverLeft([](GuiElement& self){
+        self.setActive(false);
+    });
+
+    Panel* fontPtr = &fontP;
+    Panel* sizePtr = &sizeP;
+    Panel* textPtr = &textP;
+    ButtonStack* stackPtr = &stack;
+
+    Button& fontB = stack.addButton("Font", false, [fontPtr, stackPtr](GuiElement& self){
+        fontPtr->setActive(true);
+        fontPtr->setPosition(stackPtr->transform.size.x, self.transform.position.y);
+    });
+    Button& sizeB = stack.addButton("Font Size", false, [sizePtr, stackPtr](GuiElement& self){
+        sizePtr->setActive(true);
+        sizePtr->setPosition(stackPtr->transform.size.x, self.transform.position.y);
+    });
+    Button& textB = stack.addButton("Text Alignment", false, [textPtr, stackPtr](GuiElement& self){
+        textPtr->setActive(true);
+        textPtr->setPosition(stackPtr->transform.size.x, self.transform.position.y);
+    });
+
+    fontB.setOnHoverLeft([fontPtr](GuiElement&self){
+        if(!fontPtr->isHovered())
+            fontPtr->setActive(false);
+    });
+    sizeB.setOnHoverLeft([sizePtr](GuiElement&self){
+        if(!sizePtr->isHovered())
+            sizePtr->setActive(false);
+    });
+    textB.setOnHoverLeft([textPtr](GuiElement&self){
+        if(!textPtr->isHovered())
+            textPtr->setActive(false);
+    });
+
+    ButtonStack& fontStack = fontP.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    fontStack.setPosition(0, 0);
+    fontStack.setSize(fontP.transform.size.x, 100);
+    fontStack.setMargin(4);
+
+    ButtonStack& sizeStack = sizeP.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    sizeStack.setPosition(0, 0);
+    sizeStack.setSize(sizeP.transform.size.x, 100);
+    sizeStack.setMargin(4);
+
+    ButtonStack& textStack = textP.addElement<ButtonStack>(glm::ivec3(20, 63, 74));
+    textStack.setPosition(0, 0);
+    textStack.setSize(textP.transform.size.x, 100);
+    textStack.setMargin(4);
+
+    fontStack.addButton("JetBrains Mono", false, [](GuiElement& self){
+        TextManager::setFont("jetbrains_mono");
+    });
+    fontStack.addButton("Arial", false, [](GuiElement& self){
+        TextManager::setFont("arial");
+    });
+    fontStack.addButton("Times New Roman", false, [](GuiElement& self){
+        TextManager::setFont("times");
+    });
+
+    sizeStack.addButton("Bold", false, [](GuiElement& self){
+        std::cout << "Bold" << std::endl;
+    });
+    sizeStack.addButton("Italic", false, [](GuiElement& self){
+        std::cout << "Italic" << std::endl;
+    });
+    sizeStack.addButton("Underline", false, [](GuiElement& self){
+        std::cout << "Underline" << std::endl;
+    });
+
+    textStack.addButton("Left", false, [](GuiElement& self){
+        std::cout << "Left" << std::endl;
+    });
+    textStack.addButton("Center", false, [](GuiElement& self){
+        std::cout << "Center" << std::endl;
+    });
+    textStack.addButton("Right", false, [](GuiElement& self){
+        std::cout << "Right" << std::endl;
+    });
+}
+
 Face::Face() {
     screen = &Screen::getInstance();
 }
@@ -227,6 +345,7 @@ void Face::init() {
     fileContentPanel.setActive(false);
     fileContentPanel.setMargin(2);
     fileContentPanel.setHeightAdaptive(true);
+    fileContentPanel.setWidthAdaptive(true);
 
     setupFilePanel(fileContentPanel);
 
@@ -236,6 +355,7 @@ void Face::init() {
     editContentPanel.setActive(false);
     editContentPanel.setMargin(2);
     editContentPanel.setHeightAdaptive(true);
+    editContentPanel.setWidthAdaptive(true);
 
     setupEditPanel(editContentPanel);
 
@@ -245,6 +365,7 @@ void Face::init() {
     viewContentPanel.setActive(false);
     viewContentPanel.setMargin(2);
     viewContentPanel.setHeightAdaptive(true);
+    viewContentPanel.setWidthAdaptive(true);
 
     setupViewPanel(viewContentPanel);
 
@@ -253,9 +374,20 @@ void Face::init() {
     insertContentPanel.setSize(150, 300);
     insertContentPanel.setMargin(2);
     insertContentPanel.setHeightAdaptive(true);
+    insertContentPanel.setWidthAdaptive(true);
     insertContentPanel.setActive(false);
 
     setupInsertPanel(insertContentPanel);
+
+    Panel& formatContentPanel = screen->addElement<Panel>(glm::ivec3(0, 33, 44));
+    formatContentPanel.setPosition(0, 25);
+    formatContentPanel.setSize(150, 300);
+    formatContentPanel.setMargin(2);
+    formatContentPanel.setHeightAdaptive(true);
+    formatContentPanel.setWidthAdaptive(true);
+    formatContentPanel.setActive(false);
+
+    setupFormatPanel(formatContentPanel);
 
     Panel& p = screen->addElement<Panel>(glm::ivec3(0, 43, 54));
     p.setPosition(0, 0);
@@ -278,6 +410,11 @@ void Face::init() {
 
     Panel* insPtr = &insertContentPanel;
     insertContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
+        self.setActive(false);
+    });
+
+    Panel* forPtr = &formatContentPanel;
+    formatContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
         self.setActive(false);
     });
 
@@ -327,6 +464,18 @@ void Face::init() {
     iB.setOnHoverLeft([insPtr](GuiElement& self){
         if(!insPtr->areChildrenHovered())
             insPtr->setActive(false);
+    });
+
+    Button& fB = p.addElement<Button>(glm::ivec3(20, 63, 74), "Format");
+    fB.setPosition(238, 2);
+    fB.setSize(70, 20);
+    fB.setOnClick([forPtr](GuiElement& self){
+        forPtr->setActive(true);
+        forPtr->setPosition(238, forPtr->transform.position.y);
+    });
+    fB.setOnHoverLeft([forPtr](GuiElement& self){
+        if(!forPtr->areChildrenHovered())
+            forPtr->setActive(false);
     });
 }
 
