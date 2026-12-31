@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include "ui.hpp"
+#include "gui/widgets.hpp"
 
 namespace UI {
     struct ScheduledTask {
@@ -34,5 +35,26 @@ namespace UI {
                 task.callback();
         }
         readyTasks.clear();
+    }
+
+    Panel& AddDropdown(Panel& parent, ButtonStack& buttonParent, const std::string& name) {
+        Panel& dP = parent.addElement<Panel>(parent.color);
+        dP.setPosition(0, 0);
+        dP.setSize(100, 100);
+        dP.setMargin(parent.getMargin());
+        dP.setSizeAdaptive(true);
+        dP.setSizeContribution(Exclude);
+        dP.setActive(true);
+
+        dP.setOnHoverChildrenLeft([](GuiElement& self){
+            self.setActive(false);
+        });
+
+        Panel* dPPtr = &dP;
+
+        if(HorizontalButtonStack* horStack = dynamic_cast<HorizontalButtonStack*>(&buttonParent)) {
+        }
+
+        return dP;
     }
 }

@@ -85,7 +85,7 @@ public:
 
     void setSizeContribution(SizeContribution sz) { contribution = sz; }
 
-    void setMargin(int m) { margin = m; }
+    virtual void setMargin(int m) { margin = m; }
     int getMargin() { return margin; }
 
     virtual bool childrenHovered() { return hovered; }

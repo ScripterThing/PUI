@@ -95,42 +95,53 @@ public:
         setSizeAdaptive(true);
     }
 
-    Button& addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick);
+    virtual Button& addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick);
 
     void setButtonColor(int r, int g, int b) { buttonColor = glm::ivec3(r, g, b); }
+    void setButtonColor(glm::ivec3 col) { buttonColor = col; }
     void setButtonHeight(int h) { buttonHeight = h; }
 
-    void update(int mX, int mY) override;
     void render(Shader& shader) override;
 
 protected:
     int buttonHeight = 20;
     glm::ivec3 buttonColor = glm::ivec3(0);
 
-    int maxHeight = 0;
+    int maxSize = 0;
 };
 
-class HorizontalButtonStack : public Panel {
+class HorizontalButtonStack : public ButtonStack {
 public:
-    HorizontalButtonStack(int r, int g, int b) : Panel(glm::ivec3(0), "BLANK"), buttonColor(glm::ivec3(r, g, b)) {
-        setWidthAdaptive(true);
+    HorizontalButtonStack(int r, int g, int b) : ButtonStack(r, g, b) {}
+    HorizontalButtonStack(glm::ivec3 color) : ButtonStack(color) {}
+
+    Button& addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick) override;
+};
+
+class MenuBar : public Panel {
+public:
+    MenuBar(int r, int g, int b, int screenWidth, int height) : Panel(glm::ivec3(r, g, b), "BLANK"), buttonColor(glm::ivec3(r + 20, g + 20, b + 20)) {
+        setPosition(0, 0);
+        setSize(screenWidth, height);
+        setHorizontalAnchor(FULL_WIDTH);
+        setupButtonStack();
     }
 
-    HorizontalButtonStack(glm::ivec3 color) : Panel(glm::ivec3(0), "BLANK"), buttonColor(color) {
-        setWidthAdaptive(true);
+    MenuBar(glm::ivec3 color, int screenWidth, int height) : Panel(color, "BLANK"), buttonColor(color + 20) {
+        setPosition(0, 0);
+        setSize(screenWidth, height);
+        setHorizontalAnchor(FULL_WIDTH);
+        setupButtonStack();
     }
 
-    Button& addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick);
+    Panel& addContentPanel(const std::string& name);
 
-    void setButtonColor(int r, int g, int b) { buttonColor = glm::ivec3(r, g, b); }
-    void setButtonColor(glm::ivec3 color) { buttonColor = color; }
-
-    void update(int mX, int mY) override;
-    void render(Shader& shader) override;
+    void setMargin(int m) override { margin = m; stack->setMargin(m); }
 
 protected:
-    int buttonHeight = 20;
-    glm::ivec3 buttonColor = glm::ivec3(0);
+    HorizontalButtonStack* stack;
 
-    int maxWidth = 0;
+    void setupButtonStack();
+
+    glm::ivec3 buttonColor;
 };

@@ -85,10 +85,6 @@ bool Panel::childrenHovered() {
     return hov;
 }
 
-void ButtonStack::update(int mX, int mY) {
-    Panel::update(mX, mY);
-}
-
 void ButtonStack::render(Shader &shader) {
     for(auto& element : elements) {
         if(!element->isActive())
@@ -100,7 +96,7 @@ void ButtonStack::render(Shader &shader) {
 Button& ButtonStack::addButton(const std::string& text, bool textCentered, std::function<void(GuiElement&)> onClick) {
     Button& button = addElement<Button>(buttonColor, text);
 
-    int pY = maxHeight + margin;
+    int pY = maxSize + margin;
 
     button.setPosition(margin, pY, false);
     button.setSize(50, buttonHeight, false);
@@ -109,29 +105,17 @@ Button& ButtonStack::addButton(const std::string& text, bool textCentered, std::
     button.setTextCentered(textCentered);
     button.setWidthAdaptive(true);
 
-    maxHeight = pY + buttonHeight;
+    maxSize = pY + buttonHeight;
 
     button.setSize(button.getTextWidth(), buttonHeight);
 
     return button;
 }
 
-void HorizontalButtonStack::update(int mX, int mY) {
-    Panel::update(mX, mY);
-}
-
-void HorizontalButtonStack::render(Shader& shader) {
-    for(auto& element : elements) {
-        if(!element->isActive())
-            continue;
-        element->render(shader);
-    }
-}
-
 Button& HorizontalButtonStack::addButton(const std::string &text, bool textCentered, std::function<void (GuiElement &)> onClick) {
     Button& button = addElement<Button>(buttonColor, text);
 
-    int pX = maxWidth + margin * 2;
+    int pX = maxSize + margin;
 
     button.setMargin(4);
     button.setPosition(pX, margin, false);
@@ -141,7 +125,7 @@ Button& HorizontalButtonStack::addButton(const std::string &text, bool textCente
     button.setTextCentered(textCentered);
     button.setWidthAdaptive(false);
 
-    maxWidth = pX + button.getTextWidth() + button.getMargin();
+    maxSize = pX + button.getTextWidth() + button.getMargin();
 
     button.setSize(button.getTextWidth() + button.getMargin(), buttonHeight);
 
@@ -195,4 +179,39 @@ void Button::update(int mX, int mY) {
         color.g = bgColor.g;
         color.b = bgColor.b;
     }
+}
+
+Panel& MenuBar::addContentPanel(const std::string& name) {
+    Panel& p =  addElement<Panel>(color.r - 10, color.g - 10, color.b - 10);
+    p.setPosition(0, 0);
+    p.setSize(100, 100);
+    p.setMargin(margin);
+    p.setSizeAdaptive(true);
+    p.setActive(false);
+
+    p.setOnHoverChildrenLeft([](GuiElement& self){
+        self.setActive(false);
+    });
+
+    Panel* pPtr = &p;
+    
+    Button& b = stack->addButton(name, true, [pPtr, this](GuiElement& self){
+        pPtr->setActive(true);
+        pPtr->setPosition(self.transform.position.x, this->transform.size.y);
+    });
+    b.setOnHoverLeft([pPtr](GuiElement& self){
+        if(!pPtr->areChildrenHovered())
+            pPtr->setActive(false);
+    });
+
+    return p;
+}
+
+void MenuBar::setupButtonStack() {
+    HorizontalButtonStack& b = addElement<HorizontalButtonStack>(buttonColor);
+    b.setPosition(0, 0);
+    b.setSize(0, transform.size.y);
+    b.setMargin(margin);
+
+    stack = &b;
 }

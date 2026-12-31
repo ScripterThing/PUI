@@ -396,179 +396,29 @@ Face::Face() {
 }
 
 void Face::init() {
-    Panel& fileContentPanel = screen->addElement<Panel>(0, 33, 44);
-    fileContentPanel.setPosition(0, 25);
-    fileContentPanel.setSize(150, 300);
-    fileContentPanel.setActive(false);
-    fileContentPanel.setMargin(2);
-    fileContentPanel.setHeightAdaptive(true);
-    fileContentPanel.setWidthAdaptive(true);
+    MenuBar& bar = screen->addElement<MenuBar>(0, 43, 54, screen->width(), 28);
+    bar.setMargin(4);
 
-    setupFilePanel(fileContentPanel);
+    Panel& fP = bar.addContentPanel("File");
+    setupFilePanel(fP);
 
-    Panel& editContentPanel = screen->addElement<Panel>(0, 33, 44);
-    editContentPanel.setPosition(0, 25);
-    editContentPanel.setSize(150, 300);
-    editContentPanel.setActive(false);
-    editContentPanel.setMargin(2);
-    editContentPanel.setHeightAdaptive(true);
-    editContentPanel.setWidthAdaptive(true);
+    Panel& eP = bar.addContentPanel("Edit");
+    setupEditPanel(eP);
 
-    setupEditPanel(editContentPanel);
+    Panel& vP = bar.addContentPanel("View");
+    setupViewPanel(vP);
 
-    Panel& viewContentPanel = screen->addElement<Panel>(0, 33, 44);
-    viewContentPanel.setPosition(0, 25);
-    viewContentPanel.setSize(170, 300);
-    viewContentPanel.setActive(false);
-    viewContentPanel.setMargin(2);
-    viewContentPanel.setHeightAdaptive(true);
-    viewContentPanel.setWidthAdaptive(true);
+    Panel& iP = bar.addContentPanel("Insert");
+    setupInsertPanel(iP);
 
-    setupViewPanel(viewContentPanel);
+    Panel& forP = bar.addContentPanel("Format");
+    setupFormatPanel(forP);
 
-    Panel& insertContentPanel = screen->addElement<Panel>(0, 33, 44);
-    insertContentPanel.setPosition(0, 25);
-    insertContentPanel.setSize(150, 300);
-    insertContentPanel.setMargin(2);
-    insertContentPanel.setHeightAdaptive(true);
-    insertContentPanel.setWidthAdaptive(true);
-    insertContentPanel.setActive(false);
+    Panel& tP = bar.addContentPanel("Tools");
+    setupToolsPanel(tP);
 
-    setupInsertPanel(insertContentPanel);
-
-    Panel& formatContentPanel = screen->addElement<Panel>(0, 33, 44);
-    formatContentPanel.setPosition(0, 25);
-    formatContentPanel.setSize(150, 300);
-    formatContentPanel.setMargin(2);
-    formatContentPanel.setHeightAdaptive(true);
-    formatContentPanel.setWidthAdaptive(true);
-    formatContentPanel.setActive(false);
-
-    setupFormatPanel(formatContentPanel);
-
-    Panel& toolsContentPanel = screen->addElement<Panel>(0, 33, 44);
-    toolsContentPanel.setPosition(0, 25);
-    toolsContentPanel.setSize(150, 300);
-    toolsContentPanel.setMargin(2);
-    toolsContentPanel.setHeightAdaptive(true);
-    toolsContentPanel.setWidthAdaptive(true);
-    toolsContentPanel.setActive(false);
-
-    setupToolsPanel(toolsContentPanel);
-
-    Panel& windowP = screen->addElement<Panel>(0, 33, 44);
-    windowP.setPosition(0, 25);
-    windowP.setSize(150, 300);
-    windowP.setMargin(2);
-    windowP.setHeightAdaptive(true);
-    windowP.setWidthAdaptive(true);
-    windowP.setActive(false);
-
-    setupWindowPanel(windowP);
-
-    Panel& p = screen->addElement<Panel>(0, 43, 54);
-    p.setPosition(0, 0);
-    p.setSize(screen->width(), 25);
-    p.setHorizontalAnchor(FULL_WIDTH);
-
-    HorizontalButtonStack& bS = p.addElement<HorizontalButtonStack>(20, 63, 74);
-    bS.setPosition(0, 0);
-    bS.setSize(0, 25);
-    bS.setMargin(2);
-
-    Panel* contPtr = &fileContentPanel;
-    fileContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
-        self.setActive(false);
-    });
-
-    Panel* editPtr = &editContentPanel;
-    editContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
-        self.setActive(false);
-    });
-
-    Panel* viewPtr = &viewContentPanel;
-    viewContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
-        self.setActive(false);
-    });
-
-    Panel* insPtr = &insertContentPanel;
-    insertContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
-        self.setActive(false);
-    });
-
-    Panel* forPtr = &formatContentPanel;
-    formatContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
-        self.setActive(false);
-    });
-
-    Panel* toolPtr = &toolsContentPanel;
-    toolsContentPanel.setOnHoverChildrenLeft([](GuiElement& self){
-        self.setActive(false);
-    });
-
-    Panel* windowPtr = &windowP;
-    windowP.setOnHoverChildrenLeft([](GuiElement& self){
-        self.setActive(false);
-    });
-
-    Button& b = bS.addButton("File", true, [contPtr](GuiElement& self){
-        contPtr->setActive(true);
-        contPtr->setPosition(self.transform.position.x, 25);
-    });
-    b.setOnHoverLeft([contPtr](GuiElement& self){
-        if(!contPtr->areChildrenHovered())
-            contPtr->setActive(false);
-    });
-
-    Button& eB = bS.addButton("Edit", true, [editPtr](GuiElement& self){
-        editPtr->setActive(true);
-        editPtr->setPosition(self.transform.position.x, 25);
-    });
-    eB.setOnHoverLeft([editPtr](GuiElement& self){
-        if(!editPtr->areChildrenHovered())
-            editPtr->setActive(false);
-    });
-
-    Button& vB = bS.addButton("View", true, [viewPtr](GuiElement& self){
-        viewPtr->setActive(true);
-        viewPtr->setPosition(self.transform.position.x, 25);
-    });
-    vB.setOnHoverLeft([viewPtr](GuiElement& self){
-        if(!viewPtr->areChildrenHovered())
-            viewPtr->setActive(false);
-    });
-
-    Button& iB = bS.addButton("Insert", true, [insPtr](GuiElement& self){
-        insPtr->setActive(true);
-        insPtr->setPosition(self.transform.position.x, 25);
-    });
-    iB.setOnHoverLeft([insPtr](GuiElement& self){
-        if(!insPtr->areChildrenHovered())
-            insPtr->setActive(false);
-    });
-
-    Button& fB = bS.addButton("Format", true, [forPtr](GuiElement& self){
-        forPtr->setActive(true);
-        forPtr->setPosition(self.transform.position.x, 25);
-    });
-    fB.setOnHoverLeft([forPtr](GuiElement& self){
-        if(!forPtr->areChildrenHovered())
-            forPtr->setActive(false);
-    });
-
-    Button& tB = bS.addButton("Tools", true, [toolPtr](GuiElement& self){
-        toolPtr->setActive(true);
-        toolPtr->setPosition(self.transform.position.x, 25);
-    });
-    tB.setOnHoverLeft([toolPtr](GuiElement& self){
-        if(!toolPtr->areChildrenHovered())
-            toolPtr->setActive(false);
-    });
-
-    Button& wB = bS.addButton("Window", true, [windowPtr](GuiElement& self){
-        windowPtr->setActive(true);
-        windowPtr->setPosition(self.transform.position.x, 25);
-    });
+    Panel& wP = bar.addContentPanel("Window");
+    setupWindowPanel(wP);
 }
 
 void Face::update(float deltatime) {
